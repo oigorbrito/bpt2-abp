@@ -135,7 +135,10 @@ public class BomPraTiModule : AbpModule
             });
         });
 
-        if (!hostingEnvironment.IsDevelopment())
+        var useDevelopmentOpenIddictCertificate =
+            configuration.GetValue<bool>("OpenIddict:UseDevelopmentEncryptionAndSigningCertificate");
+
+        if (!hostingEnvironment.IsDevelopment() && !useDevelopmentOpenIddictCertificate)
         {
             PreConfigure<AbpOpenIddictAspNetCoreOptions>(options =>
             {
