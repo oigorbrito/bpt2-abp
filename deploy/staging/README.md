@@ -4,6 +4,7 @@ This directory packages the existing BPT2 runtime without changing its product a
 
 - `Dockerfile.api`: .NET 10 / ABP host.
 - `Dockerfile.web`: Next.js standalone public web.
+- `Dockerfile.migrations`: disposable .NET SDK runner for `scripts/fresh-migration-gate.sh`.
 - PostgreSQL remains an external service.
 - Runtime secrets and credentials are not baked into either image.
 
@@ -23,6 +24,7 @@ They are **not** sufficient evidence for a persistent production database rollou
 
 API:
 
+- `OpenIddict__UseDevelopmentEncryptionAndSigningCertificate=true` is allowed only for disposable hosted staging when no production PFX is mounted; production must keep this unset/false and provide `openiddict.pfx`.
 - `ConnectionStrings__Default`
 - `App__SelfUrl`
 - `App__CorsOrigins`
