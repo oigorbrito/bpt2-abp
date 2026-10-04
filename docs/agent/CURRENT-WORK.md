@@ -14,9 +14,14 @@ Snapshot volatile only.
 - Security/accessibility cleanup is merged:
   - #287 protocol-relative `returnTo` hardening;
   - #288 public-web response headers;
-  - #289 consolidated accessibility baseline.
-- Stale Sentinel/Palette/Bolt drafts were reviewed and closed; branches were preserved.
-- **Open BPT2 PRs at handoff: 0.**
+  - #289 consolidated accessibility baseline;
+  - #295 closes the remaining protocol-relative redirect gap in the buyer favorites callback;
+  - #296 adds semantic `aria-pressed` state to saved-search preference toggles.
+- Post-handoff Jules audit:
+  - #295 and #296 were reviewed green and merged;
+  - #297 cache optimization was closed without merge because it lacked retained profiling/benchmark evidence, mixed unrelated changes, and had a failing Public Buyer gate;
+  - branches were preserved.
+- **Open BPT2 PRs after live reconciliation: 0.**
 
 ## Pages follow-up decision
 
