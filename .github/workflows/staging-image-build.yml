@@ -44,3 +44,4 @@ jobs:
           docker image inspect bpt2-public-web:staging >/dev/null
           test "$(docker image inspect --format '{{json .Config.Entrypoint}}' bpt2-api:staging)" = '["dotnet","BomPraTi.dll"]'
           test "$(docker image inspect --format '{{json .Config.Cmd}}' bpt2-public-web:staging)" = '["node","server.js"]'
+          docker run --rm --entrypoint sh bpt2-api:staging -c 'test -n "$(find /app/wwwroot/libs -type f -print -quit)"'
