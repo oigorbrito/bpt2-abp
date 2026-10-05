@@ -11,17 +11,9 @@ Snapshot volatile only.
 - BPT2 run `36865432643` and cross-repo run `36867723586` passed.
 - Pages #247 is complete: isolated `gh-pages`, browser JS PASS, same-origin JSON PASS.
 - Staging packaging #283 is merged; #286 fixed its workflow concurrency guard.
-- Security/accessibility cleanup is merged:
-  - #287 protocol-relative `returnTo` hardening;
-  - #288 public-web response headers;
-  - #289 consolidated accessibility baseline;
-  - #295 closes the remaining protocol-relative redirect gap in the buyer favorites callback;
-  - #296 adds semantic `aria-pressed` state to saved-search preference toggles.
-- Post-handoff Jules audit:
-  - #295 and #296 were reviewed green and merged;
-  - #297 cache optimization was closed without merge because it lacked retained profiling/benchmark evidence, mixed unrelated changes, and had a failing Public Buyer gate;
-  - branches were preserved.
-- **Open BPT2 PRs after live reconciliation: 0.**
+- Security/accessibility cleanup #287-#289 and follow-ups #295/#296 are merged.
+- #297 cache optimization was closed without merge for missing retained evidence, unrelated changes and a failing gate; branch preserved.
+- **Open functional BPT2 PRs after reconciliation: 0.**
 
 ## Pages follow-up decision
 
@@ -59,16 +51,11 @@ Podium7 -> HTTPS Catalog Feed -> BPT2 -> disposable PostgreSQL
 
 Hosted staging is now live on Railway.
 
-- PostgreSQL 18 disposable staging is online and the repository fresh-migration authority passed across all six contexts.
-- Host data seed completed.
-- #299 made ephemeral OpenIddict signing explicit for disposable staging without changing production PFX behavior.
-- #300 packages ABP client libs into the API image and asserts them in CI.
-- API: `https://bpt2-api-staging.up.railway.app`.
-- Web: `https://bpt2-web-staging.up.railway.app`.
-- Public HTTPS OpenIddict discovery, Next.js home, a `/_next/static/` asset, listing discovery, listing detail API and web detail all returned 200.
-- A disposable published fixture exists only to prove the hosted discovery/detail path.
-
-Remaining #284 work is the authenticated Podium7 external acceptance. Configure GitHub Environment `bpt2-staging` with `BPT2_BASE_URL` and bounded secret `BPT2_ACCESS_TOKEN`, then run #357 subject to #358.
+- PostgreSQL 18 is online; fresh migrations passed across all six contexts and host seed completed.
+- #299 enables explicit ephemeral OpenIddict signing only for disposable staging; #300 packages/asserts ABP client libs.
+- API: `https://bpt2-api-staging.up.railway.app`; Web: `https://bpt2-web-staging.up.railway.app`.
+- Public HTTPS discovery, Next.js home/static asset, listing discovery and disposable-fixture API/web detail all returned 200.
+- Remaining: configure GitHub Environment `bpt2-staging` with `BPT2_BASE_URL` + bounded `BPT2_ACCESS_TOKEN`, then run Podium7 #357 subject to #358.
 
 Persistent production migration readiness is **not** established; staging DB remains disposable-only.
 
