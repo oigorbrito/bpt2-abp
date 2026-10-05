@@ -1,6 +1,6 @@
 # Current work
 
-Last verified: **2026-10-03**
+Last verified: **2026-10-04**
 
 Snapshot volatile only.
 
@@ -57,7 +57,18 @@ Browser -> HTTPS Next.js -> BPT2 API -> disposable PostgreSQL
 Podium7 -> HTTPS Catalog Feed -> BPT2 -> disposable PostgreSQL
 ```
 
-Packaging is ready. External resource creation requires an authorized hosting provider.
+Hosted staging is now live on Railway.
+
+- PostgreSQL 18 disposable staging is online and the repository fresh-migration authority passed across all six contexts.
+- Host data seed completed.
+- #299 made ephemeral OpenIddict signing explicit for disposable staging without changing production PFX behavior.
+- #300 packages ABP client libs into the API image and asserts them in CI.
+- API: `https://bpt2-api-staging.up.railway.app`.
+- Web: `https://bpt2-web-staging.up.railway.app`.
+- Public HTTPS OpenIddict discovery, Next.js home, a `/_next/static/` asset, listing discovery, listing detail API and web detail all returned 200.
+- A disposable published fixture exists only to prove the hosted discovery/detail path.
+
+Remaining #284 work is the authenticated Podium7 external acceptance. Configure GitHub Environment `bpt2-staging` with `BPT2_BASE_URL` and bounded secret `BPT2_ACCESS_TOKEN`, then run #357 subject to #358.
 
 Persistent production migration readiness is **not** established; staging DB remains disposable-only.
 
@@ -88,7 +99,7 @@ Do not treat this as a code regression and do not merge #357 on stale PASS.
 | BR-02 | #160 main policy absent | admin-only |
 | BR-03 | integration certification resolved | no blocker |
 | BR-04 | Pages #247 resolved | do not reopen |
-| BR-05 | #284 staging resources absent | provider/account required |
+| BR-05 | #284 BPT2 staging live; Podium credential/config pending | configure GitHub Environment without committing credentials |
 | BR-06 | Podium7 #358 pre-runner failure | external blocker |
 | BR-07 | #275 larger typo evidence absent | independent benchmark |
 
@@ -101,8 +112,8 @@ Do not treat this as a code regression and do not merge #357 on stale PASS.
 ## Resume order
 
 1. Refresh live PR/issue state across **all authors**.
-2. Resume #284 when a hosting provider is connected.
-3. After a real BPT2 HTTPS staging origin exists, configure/run Podium7 #357 subject to #358.
+2. Keep the live disposable Railway staging intact until #284 closes.
+3. Configure GitHub Environment `bpt2-staging` with the live API origin and a bounded bearer secret, then run Podium7 #357 subject to #358.
 4. Treat any visual Pages work as a separate follow-up: use the RPY-style explicit static-artifact workflow and keep backend/runtime out of Pages.
 5. Treat #275 independently; require retained larger-cardinality evidence before production search changes.
 6. Treat #160 as repository administration only.
