@@ -176,7 +176,7 @@ export default function NewSellerListingPage() {
               Ownership, Vehicle válido e demais regras continuam validados no backend; o frontend só envia os campos do contrato existente.
             </p>
 
-            <button className="primary-action" type="submit" disabled={saving || vehicles.length === 0}>
+            <button className="primary-action" type="submit" aria-busy={saving} disabled={saving || vehicles.length === 0}>
               {saving ? "Criando Draft…" : "Criar Draft"}
             </button>
           </form>
