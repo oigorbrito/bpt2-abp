@@ -1,6 +1,11 @@
+FROM node:24.21.0-bookworm-slim AS node
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+COPY --from=node /usr/local/ /usr/local/
 WORKDIR /src
 COPY . .
+RUN dotnet tool restore
+RUN dotnet tool run abp install-libs --working-directory main/BomPraTi
 RUN dotnet restore main/BomPraTi/BomPraTi.csproj
 RUN dotnet publish main/BomPraTi/BomPraTi.csproj --configuration Release --no-restore --output /out
 
