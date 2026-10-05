@@ -139,7 +139,8 @@ export async function getPublicListing(id: string): Promise<PublicListing | null
   const response = await fetch(
     new URL(`/api/app/public-listing/${encodeURIComponent(id)}`, `${serverApiBaseUrl()}/`),
     {
-      cache: "no-store",
+      // ⚡ Bolt: Cache listing details for 60 seconds to improve load times for frequent visitors
+      next: { revalidate: 60 },
       headers: { Accept: "application/json" },
     },
   );

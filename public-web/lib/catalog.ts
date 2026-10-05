@@ -51,7 +51,8 @@ export async function getVehicle(id: string): Promise<VehicleRef | null> {
   const response = await fetch(
     new URL(`/api/app/vehicle-catalog/${encodeURIComponent(id)}`, `${serverApiBaseUrl()}/`),
     {
-      cache: "no-store",
+      // ⚡ Bolt: Cache vehicle data for 5 minutes as it rarely changes, reducing DB load
+      next: { revalidate: 300 },
       headers: { Accept: "application/json" },
     },
   );

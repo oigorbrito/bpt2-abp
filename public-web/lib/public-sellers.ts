@@ -21,7 +21,8 @@ export async function getPublicSeller(sellerId: string): Promise<PublicSeller | 
   const response = await fetch(
     new URL(`/api/app/seller-public-query/${encodeURIComponent(sellerId)}`, `${serverApiBaseUrl()}/`),
     {
-      cache: "no-store",
+      // ⚡ Bolt: Cache public seller profiles for 5 minutes to reduce redundant backend queries
+      next: { revalidate: 300 },
       headers: { Accept: "application/json" },
     },
   );

@@ -1,0 +1,3 @@
+## 2025-01-20 - Next.js Cache Revalidation for Backend API Fetches
+**Learning:** A common performance anti-pattern in the Next.js frontend (`public-web`) is defaulting to `cache: 'no-store'` for static backend API fetches. However, we should only cache individual item endpoints (e.g., `getVehicle(id)`) where parameters have bounded cardinality. We must not cache search or list endpoints with unbounded query combinations, as this is a DOS risk and performance anti-pattern.
+**Action:** Exclusively rely on Next.js server-side cache/revalidation (`next: { revalidate: [seconds] }`) for individual item endpoints instead of custom in-memory caching or `cache: 'no-store'`.
