@@ -51,7 +51,8 @@ export async function getVehicle(id: string): Promise<VehicleRef | null> {
   const response = await fetch(
     new URL(`/api/app/vehicle-catalog/${encodeURIComponent(id)}`, `${serverApiBaseUrl()}/`),
     {
-      cache: "no-store",
+      // Cache vehicle catalog details for 1 hour to reduce backend load and improve SSR performance, since vehicle data rarely changes.
+      next: { revalidate: 3600 },
       headers: { Accept: "application/json" },
     },
   );
