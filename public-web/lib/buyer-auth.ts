@@ -43,6 +43,29 @@ export async function getCurrentBuyerUser(): Promise<User | null> {
   return user && !user.expired ? user : null;
 }
 
+export function getSafeReturnTo(returnTo: string | undefined | null, fallback = "/favoritos"): string {
+  if (!returnTo || typeof returnTo !== "string") {
+    return fallback;
+  }
+
+  // Prevent protocol-relative URLs, scheme tricks, and backslash bypasses (e.g., /\evil.com)
+  if (!returnTo.startsWith("/") || returnTo.startsWith("//") || returnTo.startsWith("/\\") || returnTo.includes("\\")) {
+    return fallback;
+  }
+
+  try {
+    const dummyOrigin = "http://localhost:3000";
+    const parsed = new URL(returnTo, dummyOrigin);
+    if (parsed.origin === dummyOrigin) {
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    }
+  } catch {
+    // Ignore invalid relative URLs
+  }
+
+  return fallback;
+}
+
 export async function signInBuyer(returnTo = "/favoritos") {
   await getBuyerUserManager().signinRedirect({ state: { returnTo } });
 }

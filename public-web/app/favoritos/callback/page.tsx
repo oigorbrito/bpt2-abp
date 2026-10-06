@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getBuyerUserManager } from "../../../lib/buyer-auth";
+import { getBuyerUserManager, getSafeReturnTo } from "../../../lib/buyer-auth";
 
 export default function BuyerCallbackPage() {
   const [error, setError] = useState<string | null>(null);
@@ -11,7 +11,7 @@ export default function BuyerCallbackPage() {
       try {
         const user = await getBuyerUserManager().signinRedirectCallback();
         const state = user.state as { returnTo?: string } | undefined;
-        const returnTo = state?.returnTo?.startsWith("/") && !state.returnTo.startsWith("//") ? state.returnTo : "/favoritos";
+        const returnTo = getSafeReturnTo(state?.returnTo, "/favoritos");
         window.location.replace(returnTo);
       } catch (reason: unknown) {
         setError(reason instanceof Error ? reason.message : "Não foi possível concluir o login.");
