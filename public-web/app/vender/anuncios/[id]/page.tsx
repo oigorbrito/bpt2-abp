@@ -432,7 +432,7 @@ export default function EditSellerListingPage() {
                 Vehicle e ownership não são escolhidos nesta edição. Um conflito 409 interrompe o save em vez de sobrescrever uma versão mais nova. Publicação depende apenas de estado mutável e Vehicle canônico.
               </p>
 
-              <button className="primary-action" type="submit" disabled={saving}>
+              <button className="primary-action" type="submit" disabled={saving} aria-busy={saving}>
                 {saving ? "Salvando…" : "Salvar alterações"}
               </button>
             </form>
@@ -506,17 +506,17 @@ export default function EditSellerListingPage() {
 
             <div className="seller-transition-actions">
               {canPublish(detail.listing.status) ? (
-                <button type="button" className="primary-action" disabled={transitionBusy !== null} onClick={() => void runTransition("publish")}>
+                <button type="button" className="primary-action" disabled={transitionBusy !== null} aria-busy={transitionBusy === "publish"} onClick={() => void runTransition("publish")}>
                   {transitionBusy === "publish" ? "Publicando…" : "Publicar"}
                 </button>
               ) : null}
               {canPause(detail.listing.status) ? (
-                <button type="button" className="secondary-action" disabled={transitionBusy !== null} onClick={() => void runTransition("pause")}>
+                <button type="button" className="secondary-action" disabled={transitionBusy !== null} aria-busy={transitionBusy === "pause"} onClick={() => void runTransition("pause")}>
                   {transitionBusy === "pause" ? "Pausando…" : "Pausar"}
                 </button>
               ) : null}
               {canArchive(detail.listing.status) ? (
-                <button type="button" className="secondary-action" disabled={transitionBusy !== null} onClick={() => void runTransition("archive")}>
+                <button type="button" className="secondary-action" disabled={transitionBusy !== null} aria-busy={transitionBusy === "archive"} onClick={() => void runTransition("archive")}>
                   {transitionBusy === "archive" ? "Arquivando…" : "Arquivar"}
                 </button>
               ) : null}
