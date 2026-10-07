@@ -51,7 +51,9 @@ export async function getVehicle(id: string): Promise<VehicleRef | null> {
   const response = await fetch(
     new URL(`/api/app/vehicle-catalog/${encodeURIComponent(id)}`, `${serverApiBaseUrl()}/`),
     {
-      cache: "no-store",
+      // Replace 'cache: no-store' with time-based revalidation for bounded cardinality item endpoints.
+      // This reduces backend database load and improves page render performance.
+      next: { revalidate: 3600 },
       headers: { Accept: "application/json" },
     },
   );

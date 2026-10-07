@@ -139,7 +139,8 @@ export async function getPublicListing(id: string): Promise<PublicListing | null
   const response = await fetch(
     new URL(`/api/app/public-listing/${encodeURIComponent(id)}`, `${serverApiBaseUrl()}/`),
     {
-      cache: "no-store",
+      // Utilize Next.js revalidation for individual listing to improve fetch performance.
+      next: { revalidate: 60 },
       headers: { Accept: "application/json" },
     },
   );
