@@ -25,3 +25,17 @@ export function publicSiteUrl(): URL {
 export function publicUrl(path: string): string {
   return new URL(path.replace(/^\/+/, ""), publicSiteUrl()).toString();
 }
+
+export function isSafeRelativeUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\") || trimmed.includes("\\")) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmed, "http://localhost");
+    return parsed.origin === "http://localhost";
+  } catch {
+    return false;
+  }
+}

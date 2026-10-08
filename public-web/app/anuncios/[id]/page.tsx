@@ -15,7 +15,7 @@ import {
   vehicleLabel,
   whatsAppUrl,
 } from "@/lib/public-listings";
-import { publicUrl } from "@/lib/site-url";
+import { isSafeRelativeUrl, publicUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -132,7 +132,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const vehicle = await loadVehicle(listing.vehicleId);
   const contactUrl = whatsAppUrl(listing.seller.whatsAppNumber);
   const structuredData = listingStructuredData(listing);
-  const backHref = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
+  const backHref = isSafeRelativeUrl(returnTo) ? returnTo : "/";
   const vehicleHref = `/veiculos/${encodeURIComponent(listing.vehicleId)}`;
   const vehicleTitle = vehicle
     ? vehicleRefLabel(vehicle)
