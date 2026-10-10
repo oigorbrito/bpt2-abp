@@ -251,6 +251,7 @@ export default function SavedSearchesPage() {
                             : "Receber um email por nova oferta"}
                       </button>
                       <button
+                        aria-controls={`matches-${item.id}`}
                         aria-expanded={matchesOpen}
                         className="secondary-action"
                         type="button"
@@ -259,7 +260,7 @@ export default function SavedSearchesPage() {
                         {matchesOpen ? "Ocultar ofertas detectadas" : "Ver ofertas detectadas"}
                       </button>
                       {matchesOpen ? (
-                        <div aria-live="polite">
+                        <div id={`matches-${item.id}`} aria-live="polite">
                           {matchesLoading ? <p>Carregando ofertas detectadas…</p> : null}
                           {!matchesLoading && matches?.length === 0 ? (
                             <p>Nenhuma nova oferta foi detectada para esta busca.</p>
@@ -283,7 +284,12 @@ export default function SavedSearchesPage() {
                           ) : null}
                         </div>
                       ) : null}
-                      <button className="secondary-action" type="button" onClick={() => void remove(item.id)}>
+                      <button
+                        aria-label={`Remover busca salva: ${searchLabel(item)}`}
+                        className="secondary-action"
+                        type="button"
+                        onClick={() => void remove(item.id)}
+                      >
                         Remover busca
                       </button>
                     </div>
