@@ -8,6 +8,7 @@ import ReportButton from "./ReportButton";
 import WhatsAppContactButton from "./WhatsAppContactButton";
 import { getVehicle, vehicleRefLabel } from "@/lib/catalog";
 import {
+  formatNumber,
   formatPrice,
   getPublicListing,
   publicPhotoUrl,
@@ -185,7 +186,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
                 <dl className="facts-grid">
                   <div><dt>Ano do modelo</dt><dd>{listing.vehicle.modelYear}</dd></div>
                   {listing.manufactureYear ? <div><dt>Ano de fabricação</dt><dd>{listing.manufactureYear}</dd></div> : null}
-                  {listing.mileageKm !== null ? <div><dt>Quilometragem</dt><dd>{new Intl.NumberFormat("pt-BR").format(listing.mileageKm)} km</dd></div> : null}
+                  {listing.mileageKm !== null ? <div><dt>Quilometragem</dt><dd>{formatNumber(listing.mileageKm)} km</dd></div> : null}
                   {listing.color ? <div><dt>Cor</dt><dd>{listing.color}</dd></div> : null}
                   <div><dt>Versão</dt><dd>{listing.vehicle.version}</dd></div>
                 </dl>
