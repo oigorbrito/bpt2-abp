@@ -168,13 +168,22 @@ export function whatsAppUrl(whatsAppNumber: string | null): string | null {
   return `https://wa.me/${whatsAppNumber}`;
 }
 
+// Module-scoped cached Intl.NumberFormat instances to prevent expensive re-instantiation overhead on every format call
+const priceFormatter = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+const mileageFormatter = new Intl.NumberFormat("pt-BR");
+
 export function formatPrice(value: number): string {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(value);
+  return priceFormatter.format(value);
+}
+
+export function formatMileage(value: number): string {
+  return mileageFormatter.format(value);
 }
 
 export function vehicleLabel(listing: PublicListing): string {
