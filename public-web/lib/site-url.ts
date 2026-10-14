@@ -25,3 +25,37 @@ export function publicSiteUrl(): URL {
 export function publicUrl(path: string): string {
   return new URL(path.replace(/^\/+/, ""), publicSiteUrl()).toString();
 }
+
+/**
+ * Validates that a string is a safe local relative URL.
+ * Rejects protocol-relative URLs (`//`), URLs starting with backslashes (`/\\` or `/\`),
+ * and paths containing backslashes to prevent open redirect vulnerabilities.
+ */
+export function isSafeLocalUrl(url: unknown): url is string {
+  if (typeof url !== "string") {
+    return false;
+  }
+
+  const trimmed = url.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
+    return false;
+  }
+
+  const pathPart = trimmed.split(/[?#]/)[0];
+  if (pathPart.includes("\\")) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Returns the URL if it is a safe local relative URL, or the fallback string otherwise.
+ */
+export function safeLocalUrl(url: unknown, fallback = "/"): string {
+  if (isSafeLocalUrl(url)) {
+    return url.trim();
+  }
+
+  return fallback;
+}
