@@ -69,6 +69,7 @@ export default function SavedSearchesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -143,6 +144,7 @@ export default function SavedSearchesPage() {
   async function remove(id: string) {
     if (!user) return;
     setError(null);
+    setRemovingId(id);
     try {
       await deleteSavedSearch(user.access_token, id);
       setItems((current) => current.filter((item) => item.id !== id));
@@ -154,6 +156,8 @@ export default function SavedSearchesPage() {
       if (openMatchesId === id) setOpenMatchesId(null);
     } catch (reason: unknown) {
       setError(reason instanceof Error ? reason.message : "Não foi possível remover a busca salva.");
+    } finally {
+      setRemovingId(null);
     }
   }
 
@@ -206,10 +210,13 @@ export default function SavedSearchesPage() {
                 const matchesLoading = loadingMatchesId === item.id;
                 const matches = matchesBySearch[item.id];
 
+                const labelText = searchLabel(item);
+                const isBusy = updatingId === item.id || removingId === item.id;
+
                 return (
                   <article className="listing-card" key={item.id}>
                     <div className="listing-body">
-                      <h3>{searchLabel(item)}</h3>
+                      <h3>{labelText}</h3>
                       <p>Salva em {new Date(item.createdAtUtc).toLocaleString("pt-BR")}</p>
                       <p>
                         <Link href={searchHref(item)}>Ver resultados</Link>
@@ -220,9 +227,15 @@ export default function SavedSearchesPage() {
                           : "Monitoramento de novas ofertas desligado."}
                       </p>
                       <button
+                        aria-busy={updatingId === item.id}
+                        aria-label={
+                          item.alertEnabled
+                            ? `Desativar monitoramento: ${labelText}`
+                            : `Monitorar novas ofertas: ${labelText}`
+                        }
                         aria-pressed={item.alertEnabled}
                         className="secondary-action"
-                        disabled={updatingId === item.id}
+                        disabled={isBusy}
                         type="button"
                         onClick={() => void toggleMonitoring(item)}
                       >
@@ -238,9 +251,15 @@ export default function SavedSearchesPage() {
                           : "Emails por nova oferta desligados."}
                       </p>
                       <button
+                        aria-busy={updatingId === item.id}
+                        aria-label={
+                          item.emailEachNewMatchEnabled
+                            ? `Parar emails por nova oferta: ${labelText}`
+                            : `Receber um email por nova oferta: ${labelText}`
+                        }
                         aria-pressed={item.emailEachNewMatchEnabled}
                         className="secondary-action"
-                        disabled={updatingId === item.id}
+                        disabled={isBusy}
                         type="button"
                         onClick={() => void toggleEmailEachNewMatch(item)}
                       >
@@ -252,6 +271,11 @@ export default function SavedSearchesPage() {
                       </button>
                       <button
                         aria-expanded={matchesOpen}
+                        aria-label={
+                          matchesOpen
+                            ? `Ocultar ofertas detectadas: ${labelText}`
+                            : `Ver ofertas detectadas: ${labelText}`
+                        }
                         className="secondary-action"
                         type="button"
                         onClick={() => void toggleMatches(item)}
@@ -283,8 +307,15 @@ export default function SavedSearchesPage() {
                           ) : null}
                         </div>
                       ) : null}
-                      <button className="secondary-action" type="button" onClick={() => void remove(item.id)}>
-                        Remover busca
+                      <button
+                        aria-busy={removingId === item.id}
+                        aria-label={`Remover busca: ${labelText}`}
+                        className="secondary-action"
+                        disabled={isBusy}
+                        type="button"
+                        onClick={() => void remove(item.id)}
+                      >
+                        {removingId === item.id ? "Removendo…" : "Remover busca"}
                       </button>
                     </div>
                   </article>
