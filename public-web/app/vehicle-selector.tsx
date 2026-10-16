@@ -98,7 +98,12 @@ export default function VehicleSelector({ initialVehicle }: VehicleSelectorProps
           value={text}
         />
         {selected ? (
-          <button className={styles.clearVehicle} onClick={clear} type="button">
+          <button
+            aria-label="Limpar veículo selecionado"
+            className={styles.clearVehicle}
+            onClick={clear}
+            type="button"
+          >
             Limpar veículo
           </button>
         ) : null}
@@ -109,7 +114,7 @@ export default function VehicleSelector({ initialVehicle }: VehicleSelectorProps
           {results.map((vehicle) => (
             <li key={vehicle.id} role="presentation">
               <button
-                aria-selected="false"
+                aria-selected={selected?.id === vehicle.id}
                 className={styles.vehicleOption}
                 onClick={() => choose(vehicle)}
                 role="option"
