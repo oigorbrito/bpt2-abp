@@ -25,3 +25,24 @@ export function publicSiteUrl(): URL {
 export function publicUrl(path: string): string {
   return new URL(path.replace(/^\/+/, ""), publicSiteUrl()).toString();
 }
+
+export function isSafeLocalUrl(url: unknown): url is string {
+  if (typeof url !== "string" || !url.startsWith("/") || url.startsWith("//") || url.includes("\\")) {
+    return false;
+  }
+
+  if (/[\x00-\x1F\x7F-\x9F\s]/.test(url)) {
+    return false;
+  }
+
+  try {
+    const parsed = new URL(url, "http://127.0.0.1");
+    return parsed.origin === "http://127.0.0.1" && parsed.pathname.startsWith("/");
+  } catch {
+    return false;
+  }
+}
+
+export function safeLocalUrl(url: unknown, fallback = "/"): string {
+  return isSafeLocalUrl(url) ? url : fallback;
+}
