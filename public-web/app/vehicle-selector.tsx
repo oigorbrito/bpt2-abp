@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { type VehicleRef, vehicleSelectorLabel } from "@/lib/catalog";
 import styles from "./page.module.css";
 
@@ -10,7 +10,6 @@ type VehicleSelectorProps = {
 
 export default function VehicleSelector({ initialVehicle }: VehicleSelectorProps) {
   const listboxId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<VehicleRef | null>(initialVehicle);
   const [text, setText] = useState(initialVehicle ? vehicleSelectorLabel(initialVehicle) : "");
   const [results, setResults] = useState<VehicleRef[]>([]);
@@ -80,7 +79,6 @@ export default function VehicleSelector({ initialVehicle }: VehicleSelectorProps
     setResults([]);
     setStatus(null);
     setLoading(false);
-    inputRef.current?.focus();
   }
 
   return (
@@ -89,12 +87,10 @@ export default function VehicleSelector({ initialVehicle }: VehicleSelectorProps
       <div className={styles.vehicleSelectorControl}>
         <input
           aria-autocomplete="list"
-          aria-busy={loading}
           aria-controls={listboxId}
           aria-expanded={results.length > 0}
           autoComplete="off"
           id="vehicle-catalog-query"
-          ref={inputRef}
           onChange={(event) => changeText(event.target.value)}
           placeholder="Busque marca, modelo, geração ou versão"
           role="combobox"
