@@ -156,12 +156,24 @@ export async function getPublicListing(id: string): Promise<PublicListing | null
   return listing ?? null;
 }
 
+// Module-scoped cached formatters and patterns to eliminate instantiation overhead on renders
+const priceFormatter = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+const numberFormatter = new Intl.NumberFormat("pt-BR");
+
+const whatsAppPattern = /^\d{8,15}$/;
+
 export function publicPhotoUrl(listingId: string, photoId: string): string {
   return `${publicApiBaseUrl()}/api/app/public-listing/${encodeURIComponent(listingId)}/photo/${encodeURIComponent(photoId)}`;
 }
 
 export function whatsAppUrl(whatsAppNumber: string | null): string | null {
-  if (!whatsAppNumber || !/^\d{8,15}$/.test(whatsAppNumber)) {
+  if (!whatsAppNumber || !whatsAppPattern.test(whatsAppNumber)) {
     return null;
   }
 
@@ -169,12 +181,11 @@ export function whatsAppUrl(whatsAppNumber: string | null): string | null {
 }
 
 export function formatPrice(value: number): string {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(value);
+  return priceFormatter.format(value);
+}
+
+export function formatNumber(value: number): string {
+  return numberFormatter.format(value);
 }
 
 export function vehicleLabel(listing: PublicListing): string {
