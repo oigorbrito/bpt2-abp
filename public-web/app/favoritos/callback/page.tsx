@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getBuyerUserManager } from "../../../lib/buyer-auth";
+import { safeLocalUrl } from "../../../lib/site-url";
 
 export default function BuyerCallbackPage() {
   const [error, setError] = useState<string | null>(null);
@@ -11,7 +12,8 @@ export default function BuyerCallbackPage() {
       try {
         const user = await getBuyerUserManager().signinRedirectCallback();
         const state = user.state as { returnTo?: string } | undefined;
-        const returnTo = state?.returnTo?.startsWith("/") && !state.returnTo.startsWith("//") ? state.returnTo : "/favoritos";
+        // Centralized URL validation prevents protocol-relative slashes and backslash evasion (/\\)
+        const returnTo = safeLocalUrl(state?.returnTo, "/favoritos");
         window.location.replace(returnTo);
       } catch (reason: unknown) {
         setError(reason instanceof Error ? reason.message : "Não foi possível concluir o login.");
