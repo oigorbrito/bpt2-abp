@@ -1,3 +1,7 @@
 ## 2026-10-04 - Missing ARIA attributes in User Settings Toggles
 **Learning:** Found a recurring pattern in the Buyer settings (saved searches) where state-toggling buttons change their visual label but lacked the semantic `aria-pressed` attribute, leaving screen readers without a standard state indicator.
 **Action:** Always include `aria-pressed` for toggle buttons in the BPT2 React components, even when the text label changes dynamically.
+
+## 2026-10-05 - Contextual ARIA labels and busy states on card list actions
+**Learning:** Repeated card actions (e.g. "Remover busca", "Monitorar novas ofertas") across list grids sound identical to screen reader users in button navigation mode. In addition, missing async `deletingId` tracking leaves user interactions unconfirmed during network latency.
+**Action:** Always attach specific `aria-label`s referencing the card item title/label to repeated card action buttons, and track per-item loading states with `aria-busy` and explicit loading label feedback.
