@@ -205,11 +205,12 @@ export default function SavedSearchesPage() {
                 const matchesOpen = openMatchesId === item.id;
                 const matchesLoading = loadingMatchesId === item.id;
                 const matches = matchesBySearch[item.id];
+                const label = searchLabel(item);
 
                 return (
                   <article className="listing-card" key={item.id}>
                     <div className="listing-body">
-                      <h3>{searchLabel(item)}</h3>
+                      <h3>{label}</h3>
                       <p>Salva em {new Date(item.createdAtUtc).toLocaleString("pt-BR")}</p>
                       <p>
                         <Link href={searchHref(item)}>Ver resultados</Link>
@@ -220,6 +221,11 @@ export default function SavedSearchesPage() {
                           : "Monitoramento de novas ofertas desligado."}
                       </p>
                       <button
+                        aria-label={
+                          item.alertEnabled
+                            ? `Desativar monitoramento para: ${label}`
+                            : `Monitorar novas ofertas para: ${label}`
+                        }
                         aria-pressed={item.alertEnabled}
                         className="secondary-action"
                         disabled={updatingId === item.id}
@@ -238,6 +244,11 @@ export default function SavedSearchesPage() {
                           : "Emails por nova oferta desligados."}
                       </p>
                       <button
+                        aria-label={
+                          item.emailEachNewMatchEnabled
+                            ? `Parar emails por nova oferta para: ${label}`
+                            : `Receber um email por nova oferta para: ${label}`
+                        }
                         aria-pressed={item.emailEachNewMatchEnabled}
                         className="secondary-action"
                         disabled={updatingId === item.id}
@@ -252,6 +263,11 @@ export default function SavedSearchesPage() {
                       </button>
                       <button
                         aria-expanded={matchesOpen}
+                        aria-label={
+                          matchesOpen
+                            ? `Ocultar ofertas detectadas para: ${label}`
+                            : `Ver ofertas detectadas para: ${label}`
+                        }
                         className="secondary-action"
                         type="button"
                         onClick={() => void toggleMatches(item)}
@@ -283,7 +299,12 @@ export default function SavedSearchesPage() {
                           ) : null}
                         </div>
                       ) : null}
-                      <button className="secondary-action" type="button" onClick={() => void remove(item.id)}>
+                      <button
+                        aria-label={`Remover busca: ${label}`}
+                        className="secondary-action"
+                        type="button"
+                        onClick={() => void remove(item.id)}
+                      >
                         Remover busca
                       </button>
                     </div>
