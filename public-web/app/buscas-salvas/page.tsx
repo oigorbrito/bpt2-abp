@@ -220,6 +220,11 @@ export default function SavedSearchesPage() {
                           : "Monitoramento de novas ofertas desligado."}
                       </p>
                       <button
+                        aria-label={
+                          item.alertEnabled
+                            ? `Desativar monitoramento: ${searchLabel(item)}`
+                            : `Monitorar novas ofertas: ${searchLabel(item)}`
+                        }
                         aria-pressed={item.alertEnabled}
                         className="secondary-action"
                         disabled={updatingId === item.id}
@@ -238,6 +243,11 @@ export default function SavedSearchesPage() {
                           : "Emails por nova oferta desligados."}
                       </p>
                       <button
+                        aria-label={
+                          item.emailEachNewMatchEnabled
+                            ? `Parar emails de novas ofertas: ${searchLabel(item)}`
+                            : `Receber emails de novas ofertas: ${searchLabel(item)}`
+                        }
                         aria-pressed={item.emailEachNewMatchEnabled}
                         className="secondary-action"
                         disabled={updatingId === item.id}
@@ -252,6 +262,11 @@ export default function SavedSearchesPage() {
                       </button>
                       <button
                         aria-expanded={matchesOpen}
+                        aria-label={
+                          matchesOpen
+                            ? `Ocultar ofertas detectadas: ${searchLabel(item)}`
+                            : `Ver ofertas detectadas: ${searchLabel(item)}`
+                        }
                         className="secondary-action"
                         type="button"
                         onClick={() => void toggleMatches(item)}
@@ -283,7 +298,12 @@ export default function SavedSearchesPage() {
                           ) : null}
                         </div>
                       ) : null}
-                      <button className="secondary-action" type="button" onClick={() => void remove(item.id)}>
+                      <button
+                        aria-label={`Remover busca: ${searchLabel(item)}`}
+                        className="secondary-action"
+                        type="button"
+                        onClick={() => void remove(item.id)}
+                      >
                         Remover busca
                       </button>
                     </div>
