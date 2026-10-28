@@ -143,6 +143,7 @@ export default function SavedSearchesPage() {
   async function remove(id: string) {
     if (!user) return;
     setError(null);
+    setUpdatingId(id);
     try {
       await deleteSavedSearch(user.access_token, id);
       setItems((current) => current.filter((item) => item.id !== id));
@@ -154,6 +155,8 @@ export default function SavedSearchesPage() {
       if (openMatchesId === id) setOpenMatchesId(null);
     } catch (reason: unknown) {
       setError(reason instanceof Error ? reason.message : "Não foi possível remover a busca salva.");
+    } finally {
+      setUpdatingId(null);
     }
   }
 
@@ -283,8 +286,15 @@ export default function SavedSearchesPage() {
                           ) : null}
                         </div>
                       ) : null}
-                      <button className="secondary-action" type="button" onClick={() => void remove(item.id)}>
-                        Remover busca
+                      <button
+                        aria-busy={updatingId === item.id}
+                        aria-label={`Remover busca: ${searchLabel(item)}`}
+                        className="secondary-action"
+                        disabled={updatingId === item.id}
+                        type="button"
+                        onClick={() => void remove(item.id)}
+                      >
+                        {updatingId === item.id ? "Removendo…" : "Remover busca"}
                       </button>
                     </div>
                   </article>
