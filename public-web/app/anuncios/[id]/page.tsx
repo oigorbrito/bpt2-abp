@@ -13,7 +13,6 @@ import {
   publicPhotoUrl,
   type PublicListing,
   vehicleLabel,
-  whatsAppUrl,
 } from "@/lib/public-listings";
 import { publicUrl, safeLocalUrl } from "@/lib/site-url";
 
@@ -130,7 +129,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const listing = await loadListing(id);
   if (!listing) notFound();
   const vehicle = await loadVehicle(listing.vehicleId);
-  const contactUrl = whatsAppUrl(listing.seller.whatsAppNumber);
+  const hasWhatsAppContact = listing.seller.hasWhatsAppContact;
   const structuredData = listingStructuredData(listing);
   const backHref = safeLocalUrl(returnTo, "/");
   const vehicleHref = `/veiculos/${encodeURIComponent(listing.vehicleId)}`;
@@ -196,7 +195,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
               <p className="eyebrow">Vendedor</p><h2 id="seller-title"><Link href={`/vendedores/${listing.seller.sellerId}`}>{listing.seller.displayName ?? "Vendedor"}</Link></h2><p>Fale diretamente com o responsável por este anúncio.</p>
               <FavoriteButton listingId={listing.id} />
               <Link className="secondary-action" href="/favoritos">Meus favoritos</Link>
-              {contactUrl ? <WhatsAppContactButton listingId={listing.id} /> : <p className="contact-unavailable">Contato indisponível neste momento.</p>}
+              {hasWhatsAppContact ? <WhatsAppContactButton listingId={listing.id} /> : <p className="contact-unavailable">Contato indisponível neste momento.</p>}
               <ReportButton listingId={listing.id} />
             </aside>
           </div>

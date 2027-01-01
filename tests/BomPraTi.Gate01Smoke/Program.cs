@@ -101,7 +101,12 @@ try
             ?? throw new InvalidOperationException("Public seller query did not resolve a seller profile without listings.");
         Require(sellerProfile.SellerId == sellerB, "Public seller query returned the wrong SellerId.");
         Require(sellerProfile.DisplayName == "Gate Seller B", "Public seller query returned the wrong seller display name.");
-        Require(sellerProfile.WhatsAppNumber == "5511999992222", "Public seller query did not normalize WhatsApp digits.");
+        Require(sellerProfile.HasWhatsAppContact, "Public seller query did not report the WhatsApp contact.");
+
+        // The number itself is no longer public; the internal reader (used by the Lead endpoint) keeps it normalized.
+        var sellerContact = await services.GetRequiredService<ISellerPublicReader>().GetAsync(sellerB)
+            ?? throw new InvalidOperationException("Seller reader did not resolve the seller contact.");
+        Require(sellerContact.WhatsAppNumber == "5511999992222", "Seller reader did not normalize WhatsApp digits.");
 
         var publicQuery = services.GetRequiredService<IPublicListingQuery>();
         var emptyPage = await publicQuery.SearchPageAsync(new PublicListingSearchInput { SellerId = sellerB, Take = 1 });

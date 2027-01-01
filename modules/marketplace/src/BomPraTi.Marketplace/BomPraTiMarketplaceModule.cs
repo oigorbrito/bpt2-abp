@@ -40,6 +40,9 @@ public sealed class BomPraTiMarketplaceModule : AbpModule
         });
         context.Services.AddHostedService<SavedSearchAlertRunnerBackgroundService>();
 
+        context.Services.AddOptions<LeadProtectionOptions>()
+            .BindConfiguration(LeadProtectionOptions.SectionName);
+
         context.Services.AddOptions<SavedSearchEmailDeliveryOptions>()
             .BindConfiguration("SavedSearchEmailDelivery");
         context.Services.AddHostedService<SavedSearchEmailDeliveryBackgroundService>();
