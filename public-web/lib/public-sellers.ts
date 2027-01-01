@@ -1,7 +1,7 @@
 export type PublicSeller = {
   sellerId: string;
   displayName: string | null;
-  whatsAppNumber: string | null;
+  hasWhatsAppContact: boolean;
 };
 
 function trimTrailingSlash(value: string): string {

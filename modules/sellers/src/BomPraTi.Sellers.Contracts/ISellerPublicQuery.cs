@@ -4,5 +4,5 @@ namespace BomPraTi.Sellers.Contracts;
 
 public interface ISellerPublicQuery : IApplicationService
 {
-    Task<SellerPublicContactDto?> GetAsync(Guid sellerId, CancellationToken cancellationToken = default);
+    Task<SellerPublicProfileDto?> GetAsync(Guid sellerId, CancellationToken cancellationToken = default);
 }

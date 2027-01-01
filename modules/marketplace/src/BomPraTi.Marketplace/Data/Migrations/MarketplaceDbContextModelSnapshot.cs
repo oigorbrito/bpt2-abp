@@ -125,6 +125,11 @@ namespace BomPraTi.Marketplace.Data.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("ConcurrencyStamp");
 
+                    b.Property<string>("ContactKeyHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
                     b.Property<DateTime?>("ContactedAtUtc")
                         .HasColumnType("timestamp without time zone");
 
@@ -149,6 +154,10 @@ namespace BomPraTi.Marketplace.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ListingId", "CreatedAtUtc");
+
+                    b.HasIndex("ListingId", "ContactKeyHash", "CreatedAtUtc");
+
+                    b.HasIndex("ListingId", "UserId", "CreatedAtUtc");
 
                     b.ToTable("MarketplaceLeads", (string)null);
                 });

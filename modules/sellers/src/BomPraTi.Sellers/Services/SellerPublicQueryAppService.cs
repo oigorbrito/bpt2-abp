@@ -17,8 +17,14 @@ public sealed class SellerPublicQueryAppService : ISellerPublicQuery, ITransient
         _reader = reader;
     }
 
-    public Task<SellerPublicContactDto?> GetAsync(Guid sellerId, CancellationToken cancellationToken = default)
+    public async Task<SellerPublicProfileDto?> GetAsync(Guid sellerId, CancellationToken cancellationToken = default)
     {
-        return _reader.GetAsync(sellerId, cancellationToken);
+        var contact = await _reader.GetAsync(sellerId, cancellationToken);
+        return contact is null
+            ? null
+            : new SellerPublicProfileDto(
+                contact.SellerId,
+                contact.DisplayName,
+                !string.IsNullOrWhiteSpace(contact.WhatsAppNumber));
     }
 }

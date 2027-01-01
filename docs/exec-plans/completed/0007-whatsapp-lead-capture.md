@@ -99,3 +99,12 @@ Nesse head passaram **16/16 workflows aplicáveis**: Architecture, Harness, Host
 - Usar a convenção HTTP gerada pelo ABP e validar a rota real no Swagger; não criar controller/rota artificial.
 - Fazer o public web registrar o Lead por POST antes de redirecionar para o `wa.me` canônico, sem confiar em número informado pelo browser.
 - Manter CRM, analytics agregados, deduplicação, scoring, Seller inbox, filas e background jobs fora do slice até necessidade comprovada.
+
+## Follow-up 2027-01-01 — deduplicação, rate limit e número fora da API pública
+
+Por pedido do dono ("Fazer os dois itens", revisão de 2027-01-01), os itens deixados fora deste slice foram implementados:
+
+- `PublicListingSellerDto` e a consulta pública do Seller trocam `WhatsAppNumber` por `HasWhatsAppContact`; o número só volta em `POST /api/app/lead` (`LeadDto.WhatsAppNumber`), que registra o contato. O public web continua redirecionando para `wa.me`, agora com o número vindo do Lead.
+- Deduplicação: o mesmo Buyer (UserId, ou chave opaca por navegador em cookie HttpOnly, guardada só como SHA-256) no mesmo Listing dentro de `Marketplace:Leads:DeduplicationWindow` (padrão 30 min) reusa o Lead anterior (`Deduplicated = true`).
+- Rate limit: `RateLimiting:Leads` (padrão 10/min por usuário autenticado, 60/min por endereço anônimo) na API, mais 10/min por endereço do comprador no public web (`BPT_CONTACT_RATE_LIMIT_PER_MINUTE`).
+- Migration `AddLeadContactKeyHash` (ADR 0013), com fixture que prova que Leads existentes sobrevivem ao upgrade.
