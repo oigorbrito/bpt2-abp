@@ -63,9 +63,9 @@ Essas credenciais são exclusivamente de desenvolvimento local. Não reutilize e
 
 ## Primeiro bootstrap de um banco vazio
 
-O baseline modular usa um DbContext por módulo. O gate de fresh database gera migrations efêmeras para os módulos e aplica todos os contexts no mesmo PostgreSQL.
+O baseline modular usa um DbContext por módulo, cada um com migrations versionadas em `Data/Migrations/` ([ADR 0013](adr/0013-versioned-module-migrations.md)). `scripts/fresh-migration-gate.sh` falha se algum model mudou sem migration e aplica as migrations de todos os contexts no mesmo PostgreSQL. Ele funciona num banco vazio e num banco que já tem migrations versionadas anteriores.
 
-**Execute o bloco abaixo somente contra um database local vazio/descartável.** `scripts/fresh-migration-gate.sh` gera arquivos em `Data/Migrations/Gate` durante a prova; eles não são fonte versionada de migrations e devem ser removidos depois do bootstrap local.
+Um banco criado antes do ADR 0013 (com as antigas migrations `GateInitial*`) precisa ser recriado uma vez.
 
 Da raiz do repositório:
 
@@ -85,17 +85,19 @@ bash scripts/fresh-migration-gate.sh
 
 O segundo comando segue o mecanismo de database migration/data seed do template single-layer do ABP e cria os dados de Identity/OpenIddict usados no ambiente de desenvolvimento, incluindo o cliente browser Seller quando configurado.
 
-Depois de um bootstrap bem-sucedido, remova apenas as migrations efêmeras criadas pelo gate:
+Ao mudar um model de módulo, crie a migration no projeto do módulo, com o nome do módulo no fim (o histórico `__EFMigrationsHistory` é compartilhado):
 
 ```bash
-rm -rf \
-  modules/catalog/src/BomPraTi.Catalog/Data/Migrations/Gate \
-  modules/media/src/BomPraTi.Media/Data/Migrations/Gate \
-  modules/sellers/src/BomPraTi.Sellers/Data/Migrations/Gate \
-  modules/marketplace/src/BomPraTi.Marketplace/Data/Migrations/Gate \
-  modules/ingestion/src/BomPraTi.Ingestion/Data/Migrations/Gate
+dotnet tool run dotnet-ef migrations add AddSomethingMarketplace \
+  --project modules/marketplace/src/BomPraTi.Marketplace/BomPraTi.Marketplace.csproj \
+  --startup-project main/BomPraTi/BomPraTi.csproj \
+  --context MarketplaceDbContext --output-dir Data/Migrations
+```
 
-git status --short
+Para provar upgrade e rollback da migration mais nova de cada context (use um banco descartável; o gate faz rollback), com as variáveis `PG*` do `psql` definidas se houver fixtures em `scripts/fixtures/migration-upgrade/`:
+
+```bash
+bash scripts/migration-upgrade-gate.sh
 ```
 
 O `git status --short` deve voltar ao estado esperado antes de você começar a implementar sua mudança. Não use `git clean -fd` como atalho de onboarding, porque ele pode remover trabalho não relacionado.
@@ -257,7 +259,7 @@ Recrie/atualize o database local pelo bootstrap canônico para que `BomPraTi_Sel
 
 ### Apareceram migrations `Gate` no `git status`
 
-Isso é esperado após `fresh-migration-gate.sh`. Remova somente os cinco diretórios `Data/Migrations/Gate` listados neste guia. Eles são artefatos efêmeros do gate, não mudanças de produto.
+São restos do mecanismo antigo (antes do ADR 0013). Remova os diretórios `Data/Migrations/Gate`; o harness recusa versioná-los.
 
 ## Fontes oficiais usadas para este procedimento
 
