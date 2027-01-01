@@ -20,7 +20,7 @@ updates:
   # .NET host (versions pinned in the csproj) and modules (Central Package Management).
   - package-ecosystem: "nuget"
     directories:
-      - "/main/BomPraTi"
+      - "/main"
       - "/modules"
     schedule:
       interval: "weekly"

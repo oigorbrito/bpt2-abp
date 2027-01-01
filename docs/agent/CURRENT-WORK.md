@@ -1,6 +1,6 @@
 # Current work
 
-Last verified: **2026-10-04**
+Last verified: **2027-01-01**
 
 Snapshot volatile only.
 
@@ -13,7 +13,8 @@ Snapshot volatile only.
 - Staging packaging #283 is merged; #286 fixed its workflow concurrency guard.
 - Security/accessibility cleanup #287-#289 and follow-ups #295/#296 are merged.
 - #297 cache optimization was closed without merge for missing retained evidence, unrelated changes and a failing gate; branch preserved.
-- **Open functional BPT2 PRs after reconciliation: 0.**
+- 2027-01-01 GitHub read: 76 open PRs — 71 automated Sentinel/Palette/Bolt PRs (many duplicates of the same open-redirect, aria-label and `Intl.NumberFormat` changes), 5 Dependabot, plus the review-fix PRs (#378 and its follow-up). `main` still unprotected; #284 and #160 open; #275 closed.
+- Review fixes in flight: #378 (Next.js 16.5.3, Dependabot npm/NuGet, NuGet audit pin) and its follow-up (template-default guard, unit tests, unconditional CI, reproducible harness freshness).
 
 ## Pages follow-up decision
 
@@ -49,7 +50,7 @@ Browser -> HTTPS Next.js -> BPT2 API -> disposable PostgreSQL
 Podium7 -> HTTPS Catalog Feed -> BPT2 -> disposable PostgreSQL
 ```
 
-Hosted staging is now live on Railway.
+Hosted staging was live on Railway on 2026-10-04 (not re-checked on 2027-01-01).
 
 - PostgreSQL 18 is online; fresh migrations passed across all six contexts and host seed completed.
 - #299 enables explicit ephemeral OpenIddict signing only for disposable staging; #300 packages/asserts ABP client libs.
@@ -61,9 +62,7 @@ Persistent production migration readiness is **not** established; staging DB rem
 
 ### #275 — larger-cardinality typo benchmark
 
-Independent product-evidence task, not a staging blocker.
-
-Keep substring search as production control until a frozen larger workload proves a trigram candidate improves relevance without violating false-positive/regression bounds and planner/index constraints.
+Issue closed (2027-01-01 read). Keep substring search as production control unless retained larger-cardinality evidence says otherwise.
 
 ### #160 — main integration policy
 
@@ -88,7 +87,7 @@ Do not treat this as a code regression and do not merge #357 on stale PASS.
 | BR-04 | Pages #247 resolved | do not reopen |
 | BR-05 | #284 BPT2 staging live; Podium credential/config pending | configure GitHub Environment without committing credentials |
 | BR-06 | Podium7 #358 pre-runner failure | external blocker |
-| BR-07 | #275 larger typo evidence absent | independent benchmark |
+| BR-07 | #275 closed | no blocker |
 
 ## Topology
 
@@ -102,8 +101,8 @@ Do not treat this as a code regression and do not merge #357 on stale PASS.
 2. Keep the live disposable Railway staging intact until #284 closes.
 3. Configure GitHub Environment `bpt2-staging` with the live API origin and a bounded bearer secret, then run Podium7 #357 subject to #358.
 4. Treat any visual Pages work as a separate follow-up: use the RPY-style explicit static-artifact workflow and keep backend/runtime out of Pages.
-5. Treat #275 independently; require retained larger-cardinality evidence before production search changes.
-6. Treat #160 as repository administration only.
+5. #275 is closed; require retained larger-cardinality evidence before production search changes.
+6. Treat #160 as repository administration only; once the review-fix PR lands, `BPT2 CI / required` is the candidate required check (no path filter).
 7. Do not revive closed cache/performance drafts without current profiling/benchmark evidence.
 8. Do not reopen Pages #247.
 
