@@ -11,9 +11,33 @@ function serverApiBaseUrl(): string {
   return trimTrailingSlash(value);
 }
 
-export async function recordWhatsAppLead(listingId: string, authorization?: string | null): Promise<void> {
+export type RecordedLead = {
+  id: string;
+  whatsAppNumber: string | null;
+  deduplicated: boolean;
+};
+
+export class LeadRequestError extends Error {
+  constructor(
+    readonly status: number,
+    readonly retryAfter: string | null,
+  ) {
+    super(`Lead create failed with HTTP ${status}.`);
+  }
+}
+
+/**
+ * Records the contact and returns the Seller's WhatsApp number, which the public listing API no longer
+ * exposes. `contactKey` is the anonymous per-browser key used by the API to deduplicate repeated clicks.
+ */
+export async function recordWhatsAppLead(
+  listingId: string,
+  authorization?: string | null,
+  contactKey?: string | null,
+): Promise<RecordedLead> {
   const url = new URL("/api/app/lead", `${serverApiBaseUrl()}/`);
   url.searchParams.set("listingId", listingId);
+  if (contactKey) url.searchParams.set("contactKey", contactKey);
   const headers = new Headers({ Accept: "application/json" });
   if (authorization?.startsWith("Bearer ")) headers.set("Authorization", authorization);
 
@@ -24,6 +48,13 @@ export async function recordWhatsAppLead(listingId: string, authorization?: stri
   });
 
   if (!response.ok) {
-    throw new Error(`Lead create failed with HTTP ${response.status}.`);
+    throw new LeadRequestError(response.status, response.headers.get("retry-after"));
   }
+
+  const lead = (await response.json()) as Partial<RecordedLead> | null;
+  return {
+    id: String(lead?.id ?? ""),
+    whatsAppNumber: typeof lead?.whatsAppNumber === "string" ? lead.whatsAppNumber : null,
+    deduplicated: lead?.deduplicated === true,
+  };
 }

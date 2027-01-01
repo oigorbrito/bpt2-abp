@@ -14,7 +14,7 @@ Snapshot volatile only.
 - Security/accessibility cleanup #287-#289 and follow-ups #295/#296 are merged.
 - #297 cache optimization was closed without merge for missing retained evidence, unrelated changes and a failing gate; branch preserved.
 - 2027-01-01 GitHub read: 76 open PRs — 71 automated Sentinel/Palette/Bolt PRs (many duplicates of the same open-redirect, aria-label and `Intl.NumberFormat` changes), 5 Dependabot, plus the review-fix PRs (#378 and its follow-up). `main` still unprotected; #284 and #160 open; #275 closed.
-- Review fixes in flight: #378 (Next.js 16.5.3, Dependabot npm/NuGet, NuGet audit pin) and its follow-up (template-default guard, unit tests, unconditional CI, reproducible harness freshness).
+- Review fixes (2027-01-01): #378 merged to `main`; #379 was merged into #378's branch after #378 landed, so its content reaches `main` only through #384. Items 2 and 5 of the review (versioned module migrations per ADR 0013; Lead dedup, rate limit and WhatsApp number off the public API) are in the PR that follows #384.
 
 ## Pages follow-up decision
 
@@ -58,7 +58,7 @@ Hosted staging was live on Railway on 2026-10-04 (not re-checked on 2027-01-01).
 - Public HTTPS discovery, Next.js home/static asset, listing discovery and disposable-fixture API/web detail all returned 200.
 - Remaining: configure GitHub Environment `bpt2-staging` with `BPT2_BASE_URL` + bounded `BPT2_ACCESS_TOKEN`, then run Podium7 #357 subject to #358.
 
-Persistent production migration readiness is **not** established; staging DB remains disposable-only.
+Module migrations are versioned (ADR 0013); the 2026-10 staging DB predates them and must be recreated once. Persistent production rollout (backup/restore) is still **not** established.
 
 ### #275 — larger-cardinality typo benchmark
 

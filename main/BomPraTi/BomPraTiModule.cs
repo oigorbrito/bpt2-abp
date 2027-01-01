@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;
 using BomPraTi.Data;
+using BomPraTi.Security;
 using BomPraTi.Localization;
 using OpenIddict.Validation.AspNetCore;
 using Volo.Abp;
@@ -176,6 +177,7 @@ public class BomPraTiModule : AbpModule
         ConfigureVirtualFiles(hostingEnvironment);
         ConfigureLocalization();
         ConfigureCors(context, configuration);
+        context.Services.AddLeadRateLimiting(configuration);
         ConfigureDataProtection(context);
         ConfigureEfCore(context);
     }
@@ -377,6 +379,9 @@ public class BomPraTiModule : AbpModule
         app.UseCors();
         app.UseAuthentication();
         app.UseAbpOpenIddictValidation();
+
+        // After authentication so Lead creation is partitioned by user id when a token is present.
+        app.UseRateLimiter();
 
         if (IsMultiTenant)
         {
