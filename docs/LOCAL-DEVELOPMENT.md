@@ -229,6 +229,12 @@ cd public-web
 npm run check
 ```
 
+Para lógica pura do host ou do domínio (sem banco), os testes unitários rodam em segundos:
+
+```bash
+dotnet test --project tests/BomPraTi.UnitTests/BomPraTi.UnitTests.csproj --configuration Release
+```
+
 Para mudanças de domínio, persistência, auth, mídia ou boundary, siga a matriz específica de `docs/QUALITY.md` e os gates/scripts correspondentes.
 
 ## Diagnóstico rápido
