@@ -25,6 +25,8 @@ They are **not** sufficient evidence for a persistent production database rollou
 API:
 
 - `OpenIddict__UseDevelopmentEncryptionAndSigningCertificate=true` is allowed only for disposable hosted staging when no production PFX is mounted; production must keep this unset/false and provide `openiddict.pfx`.
+- Outside `Development` the host refuses to start while ABP template secrets are active (`StringEncryption:DefaultPassPhrase` missing or equal to the template/ABP default, and, when seeding with `--migrate-database`, `App:AdminPassword` missing or `1q2w3E*`). Provide `StringEncryption__DefaultPassPhrase` and, for the seed, `App__AdminPassword`. A disposable environment may instead set `Security__AllowTemplateDefaults=true`, which also keeps the password grant on `BomPraTi_App` when the seed creates that client; production must leave it unset/false.
+- The API image has no `ASPNETCORE_ENVIRONMENT`, so it runs as `Production`.
 - `ConnectionStrings__Default`
 - `App__SelfUrl`
 - `App__CorsOrigins`
