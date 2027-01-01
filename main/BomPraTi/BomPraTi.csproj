@@ -73,6 +73,11 @@
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.9" />
   </ItemGroup>
 
+  <!-- Transitive via Microsoft.IdentityModel.Tokens; 10.0.2 is flagged by NuGet audit (GHSA-jhxf-6qff-p2jg). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.9">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
