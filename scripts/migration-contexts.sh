@@ -1,3 +1,4 @@
+# shellcheck disable=SC2034  # used by the scripts that source this file
 # Sourced by the migration gates. One "<project relative to repo root> <DbContext>" per entry,
 # host first: module tables reference no host tables, but the host owns ABP infrastructure.
 BPT_MIGRATION_CONTEXTS=(
