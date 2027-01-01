@@ -9,4 +9,9 @@
   <ItemGroup>
     <ProjectReference Include="../../main/BomPraTi/BomPraTi.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Same shared framework as the host (Web SDK): ASP.NET Core assemblies come from the runtime, not the
+         vulnerable Microsoft.Extensions.Identity.Core 10.0.9 package on NuGet. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
 </Project>
