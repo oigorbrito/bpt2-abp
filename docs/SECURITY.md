@@ -8,6 +8,7 @@ Este documento é a fonte canônica para riscos e guardrails de segurança. A po
 - Configuração sensível deve vir de mecanismo apropriado ao ambiente, não de arquivo versionado com segredo.
 - Não imprimir segredos em logs, mensagens de erro, fixtures ou snapshots.
 - Se um segredo for exposto no Git, tratar como comprometido e rotacionar; remover do histórico não substitui rotação.
+- Fora de `Development`, o host recusa iniciar com os segredos públicos do template ABP (`StringEncryption:DefaultPassPhrase` e, no seed, senha do `admin`) e o seed não concede password grant ao cliente público `BomPraTi_App`. Ambiente descartável pode optar explicitamente com `Security:AllowTemplateDefaults=true`; ver [staging](../deploy/staging/README.md).
 
 ## 2. Autorização e exposição pública
 

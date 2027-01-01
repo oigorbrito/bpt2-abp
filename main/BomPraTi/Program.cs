@@ -1,5 +1,6 @@
 using BomPraTi.Data;
 using BomPraTi.Menus;
+using BomPraTi.Security;
 using Serilog;
 using Serilog.Events;
 using Volo.Abp.Data;
@@ -53,6 +54,10 @@ public class Program
             ConfigureApiCookieChallenges(builder.Services);
 
             var app = builder.Build();
+
+            // After Build(): EF Core design-time tooling stops the host at Build(), so it never reaches this guard.
+            TemplateDefaultsGuard.EnsureSafe(app.Configuration, app.Environment.EnvironmentName, IsMigrateDatabase(args));
+
             await app.InitializeApplicationAsync();
 
             if (IsMigrateDatabase(args))
