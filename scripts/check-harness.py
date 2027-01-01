@@ -260,7 +260,10 @@ def main() -> int:
     check_required(errors)
     check_agents(errors)
     check_links(errors)
-    check_freshness(errors)
+    # The unconditional CI workflow skips freshness so a stale status snapshot does not block
+    # unrelated code changes; the path-filtered Harness Gate still enforces it for docs/harness changes.
+    if "--skip-freshness" not in sys.argv[1:]:
+        check_freshness(errors)
     check_current_work(errors)
     check_plans(errors)
     check_http_smoke_wiring(errors)
