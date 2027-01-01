@@ -14,7 +14,7 @@ import {
   type PublicListing,
   vehicleLabel,
 } from "@/lib/public-listings";
-import { publicUrl } from "@/lib/site-url";
+import { publicUrl, safeLocalUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -131,7 +131,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const vehicle = await loadVehicle(listing.vehicleId);
   const hasWhatsAppContact = listing.seller.hasWhatsAppContact;
   const structuredData = listingStructuredData(listing);
-  const backHref = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
+  const backHref = safeLocalUrl(returnTo, "/");
   const vehicleHref = `/veiculos/${encodeURIComponent(listing.vehicleId)}`;
   const vehicleTitle = vehicle
     ? vehicleRefLabel(vehicle)
