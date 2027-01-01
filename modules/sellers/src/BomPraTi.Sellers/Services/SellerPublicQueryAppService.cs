@@ -5,7 +5,9 @@ using Volo.Abp.DependencyInjection;
 namespace BomPraTi.Sellers.Services;
 
 [AllowAnonymous]
-[ExposeServices(typeof(ISellerPublicQuery))]
+// IncludeSelf: the ABP conventional controller resolves the concrete app service; exposing only the
+// interface made GET /api/app/seller-public-query fail with 500 (component not registered).
+[ExposeServices(typeof(ISellerPublicQuery), IncludeSelf = true)]
 public sealed class SellerPublicQueryAppService : ISellerPublicQuery, ITransientDependency
 {
     private readonly ISellerPublicReader _reader;
