@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -117,8 +118,32 @@ def parse_date_field(path: Path, field: str, errors: list[str]):
     return None
 
 
+def freshness_reference_date():
+    """Date that freshness is measured against.
+
+    Using the wall clock made the same commit pass one day and fail later, so the
+    result was not reproducible. The reference is, in order: BPT_HARNESS_REFERENCE_DATE
+    (YYYY-MM-DD), the committer date of HEAD, and only without git the current UTC date.
+    """
+    override = os.environ.get("BPT_HARNESS_REFERENCE_DATE", "").strip()
+    if override:
+        return datetime.strptime(override, "%Y-%m-%d").date(), "BPT_HARNESS_REFERENCE_DATE"
+    try:
+        committed = subprocess.run(
+            ["git", "-C", str(ROOT), "log", "-1", "--format=%cI", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        if committed:
+            return datetime.fromisoformat(committed).astimezone(timezone.utc).date(), "HEAD commit date"
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        pass
+    return datetime.now(timezone.utc).date(), "current UTC date (git unavailable)"
+
+
 def check_freshness(errors: list[str]) -> None:
-    today = datetime.now(timezone.utc).date()
+    today, source = freshness_reference_date()
     checks = [
         (ROOT / "docs/agent/CURRENT-WORK.md", "Last verified", 45),
         (ROOT / "docs/references/OPENAI_ENGINEERING_GUIDANCE.md", "Reviewed", 180),
@@ -131,9 +156,9 @@ def check_freshness(errors: list[str]) -> None:
             continue
         age = (today - value).days
         if age < 0:
-            fail(errors, f"{path.relative_to(ROOT)} has future {field} date: {value}")
+            fail(errors, f"{path.relative_to(ROOT)} has future {field} date: {value} (reference {today} [{source}])")
         elif age > max_age:
-            fail(errors, f"{path.relative_to(ROOT)} is stale ({age} days; max {max_age})")
+            fail(errors, f"{path.relative_to(ROOT)} is stale ({age} days before {today} [{source}]; max {max_age})")
 
 
 def check_current_work(errors: list[str]) -> None:
