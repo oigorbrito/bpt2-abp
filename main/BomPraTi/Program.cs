@@ -24,8 +24,13 @@ public class Program
             .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
             .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
             .Enrich.FromLogContext()
-            .WriteTo.Async(c => c.File("Logs/logs.txt"))
             .WriteTo.Async(c => c.Console());
+
+        // Containers log to stdout only; a file inside the container is lost on restart and grows unbounded.
+        if (!IsRunningInContainer())
+        {
+            loggerConfiguration.WriteTo.Async(c => c.File("Logs/logs.txt"));
+        }
 
         if (IsMigrateDatabase(args))
         {
@@ -114,6 +119,12 @@ public class Program
                 return Task.CompletedTask;
             };
         });
+    }
+
+    private static bool IsRunningInContainer()
+    {
+        // Set by the official .NET container images (mcr.microsoft.com/dotnet/*).
+        return string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsMigrateDatabase(string[] args)
