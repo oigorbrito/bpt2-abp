@@ -8,8 +8,9 @@ namespace BomPraTi.UnitTests;
 
 public class TemplateDefaultsGuardTests
 {
-    private const string RealPassPhrase = "a-real-random-passphrase-from-a-secret-store";
-    private const string RealAdminPassword = "Sup3r-Secret-Admin!";
+    // Random per run: stand-ins for values that would come from a secret store.
+    private static readonly string RealPassPhrase = "passphrase-" + Guid.NewGuid().ToString("N");
+    private static readonly string RealAdminPassword = "Admin-" + Guid.NewGuid().ToString("N") + "!";
 
     private static IConfiguration Config(params (string Key, string? Value)[] values) =>
         new ConfigurationBuilder()
