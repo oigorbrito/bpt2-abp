@@ -1,3 +1,5 @@
+using Volo.Abp.Identity;
+
 namespace BomPraTi.Security;
 
 /// <summary>
@@ -10,10 +12,14 @@ public static class TemplateDefaultsGuard
 {
     public const string AllowTemplateDefaultsKey = "Security:AllowTemplateDefaults";
     public const string StringEncryptionPassPhraseKey = "StringEncryption:DefaultPassPhrase";
+    // Configuration key names, not credentials.
     public const string AdminPasswordKey = "App:AdminPassword";
 
-    /// <summary>ABP template admin password (IdentityDataSeedContributor default).</summary>
-    public const string TemplateAdminPassword = "1q2w3E*";
+    /// <summary>
+    /// The ABP template's public admin password, taken from ABP itself rather than repeated here; it is
+    /// rejected outside Development and only used as the local/CI seed value.
+    /// </summary>
+    public const string TemplateAdminPassword = IdentityDataSeedContributor.AdminPasswordDefaultValue;
 
     // "tWeMP0hrde86twp0": value committed in appsettings.json by the template.
     // "gsKnGZ041HLL4IM8": AbpStringEncryptionOptions default when the key is missing.
