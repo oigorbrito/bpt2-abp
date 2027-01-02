@@ -5,7 +5,9 @@ using Volo.Abp.DependencyInjection;
 namespace BomPraTi.Sellers.Services;
 
 [AllowAnonymous]
-[ExposeServices(typeof(ISellerPublicQuery))]
+// IncludeSelf: the ABP conventional controller resolves the concrete app service; exposing only the
+// interface made GET /api/app/seller-public-query fail with 500 (component not registered).
+[ExposeServices(typeof(ISellerPublicQuery), IncludeSelf = true)]
 public sealed class SellerPublicQueryAppService : ISellerPublicQuery, ITransientDependency
 {
     private readonly ISellerPublicReader _reader;
@@ -15,8 +17,14 @@ public sealed class SellerPublicQueryAppService : ISellerPublicQuery, ITransient
         _reader = reader;
     }
 
-    public Task<SellerPublicContactDto?> GetAsync(Guid sellerId, CancellationToken cancellationToken = default)
+    public async Task<SellerPublicProfileDto?> GetAsync(Guid sellerId, CancellationToken cancellationToken = default)
     {
-        return _reader.GetAsync(sellerId, cancellationToken);
+        var contact = await _reader.GetAsync(sellerId, cancellationToken);
+        return contact is null
+            ? null
+            : new SellerPublicProfileDto(
+                contact.SellerId,
+                contact.DisplayName,
+                !string.IsNullOrWhiteSpace(contact.WhatsAppNumber));
     }
 }

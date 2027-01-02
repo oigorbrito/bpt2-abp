@@ -26,6 +26,7 @@ export default function WhatsAppContactButton({ listingId }: Props) {
       if (user?.access_token) headers.set("Authorization", `Bearer ${user.access_token}`);
 
       const response = await fetch("/api/contact/whatsapp", { method: "POST", body, headers });
+      if (response.status === 429) throw new Error("Muitas tentativas de contato. Aguarde um minuto e tente de novo.");
       if (!response.ok) throw new Error(`Contato indisponível (HTTP ${response.status}).`);
       const { url } = (await response.json()) as ContactResponse;
       if (!url) throw new Error("Contato indisponível neste momento.");

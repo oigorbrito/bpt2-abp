@@ -1,4 +1,5 @@
-﻿using JetBrains.Annotations;
+﻿using BomPraTi.Security;
+using JetBrains.Annotations;
 using Microsoft.Extensions.Localization;
 using OpenIddict.Abstractions;
 using Volo.Abp;
@@ -16,6 +17,7 @@ namespace BomPraTi.Data;
 public class OpenIddictDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
     private readonly IConfiguration _configuration;
+    private readonly IHostEnvironment _hostEnvironment;
     private readonly IOpenIddictApplicationManager _applicationManager;
     private readonly IOpenIddictScopeManager _scopeManager;
     private readonly IPermissionDataSeeder _permissionDataSeeder;
@@ -23,12 +25,14 @@ public class OpenIddictDataSeedContributor : IDataSeedContributor, ITransientDep
 
     public OpenIddictDataSeedContributor(
         IConfiguration configuration,
+        IHostEnvironment hostEnvironment,
         IOpenIddictApplicationManager applicationManager,
         IOpenIddictScopeManager scopeManager,
         IPermissionDataSeeder permissionDataSeeder,
         IStringLocalizer<OpenIddictResponse> l)
     {
         _configuration = configuration;
+        _hostEnvironment = hostEnvironment;
         _applicationManager = applicationManager;
         _scopeManager = scopeManager;
         _permissionDataSeeder = permissionDataSeeder;
@@ -83,13 +87,8 @@ public class OpenIddictDataSeedContributor : IDataSeedContributor, ITransientDep
                 consentType: OpenIddictConstants.ConsentTypes.Implicit,
                 displayName: "Console Test / Angular Application",
                 secret: null,
-                grantTypes: new List<string>
-                {
-                    OpenIddictConstants.GrantTypes.AuthorizationCode,
-                    OpenIddictConstants.GrantTypes.Password,
-                    OpenIddictConstants.GrantTypes.ClientCredentials,
-                    OpenIddictConstants.GrantTypes.RefreshToken
-                },
+                grantTypes: ConsoleClientGrantTypes(
+                    TemplateDefaultsGuard.AllowsTemplateDefaults(_configuration, _hostEnvironment.EnvironmentName)),
                 scopes: commonScopes,
                 redirectUri: webClientRootUrl,
                 postLogoutRedirectUri: webClientRootUrl
@@ -116,6 +115,28 @@ public class OpenIddictDataSeedContributor : IDataSeedContributor, ITransientDep
                 redirectUri: $"{swaggerRootUrl}/swagger/oauth2-redirect.html"
             );
         }
+    }
+
+    /// <summary>
+    /// The password grant on this public client lets anyone holding a username/password get a token without
+    /// the browser flow. The HTTP smoke gates rely on it, so it stays in Development and in environments that
+    /// opt in to template defaults, and is left out everywhere else.
+    /// </summary>
+    public static List<string> ConsoleClientGrantTypes(bool allowPasswordGrant)
+    {
+        var grantTypes = new List<string>
+        {
+            OpenIddictConstants.GrantTypes.AuthorizationCode,
+        };
+
+        if (allowPasswordGrant)
+        {
+            grantTypes.Add(OpenIddictConstants.GrantTypes.Password);
+        }
+
+        grantTypes.Add(OpenIddictConstants.GrantTypes.ClientCredentials);
+        grantTypes.Add(OpenIddictConstants.GrantTypes.RefreshToken);
+        return grantTypes;
     }
 
     private async Task CreateApplicationAsync(

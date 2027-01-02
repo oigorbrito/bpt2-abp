@@ -10,7 +10,8 @@ export type PublicListingVehicle = {
 export type PublicListingSeller = {
   sellerId: string;
   displayName: string | null;
-  whatsAppNumber: string | null;
+  /** The number itself is only returned by the Lead endpoint, which counts the contact. */
+  hasWhatsAppContact: boolean;
 };
 
 export type PublicListingPhoto = {
