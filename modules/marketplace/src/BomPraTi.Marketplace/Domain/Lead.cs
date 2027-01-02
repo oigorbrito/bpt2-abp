@@ -13,10 +13,19 @@ public sealed class Lead : AggregateRoot<Guid>
     public DateTime? ClosedAtUtc { get; private set; }
     public LeadOutcome? Outcome { get; private set; }
 
+    /// <summary>SHA-256 (hex) of the anonymous buyer's contact key; null for authenticated or legacy leads.</summary>
+    public string? ContactKeyHash { get; private set; }
+
     private Lead() { }
 
-    public Lead(Guid id, Guid listingId, Guid? userId, string channel, DateTime createdAtUtc) : base(id)
+    public Lead(Guid id, Guid listingId, Guid? userId, string channel, DateTime createdAtUtc, string? contactKeyHash = null) : base(id)
     {
+        if (contactKeyHash is not null && contactKeyHash.Length != LeadDeduplication.ContactKeyHashLength)
+        {
+            throw new ArgumentException("Contact key hash must be a hex SHA-256.", nameof(contactKeyHash));
+        }
+
+        ContactKeyHash = contactKeyHash;
         if (string.IsNullOrWhiteSpace(channel)) throw new ArgumentException("Lead channel is required.", nameof(channel));
         ListingId = listingId;
         UserId = userId;
