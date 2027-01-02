@@ -432,7 +432,7 @@ export default function EditSellerListingPage() {
                 Vehicle e ownership não são escolhidos nesta edição. Um conflito 409 interrompe o save em vez de sobrescrever uma versão mais nova. Publicação depende apenas de estado mutável e Vehicle canônico.
               </p>
 
-              <button className="primary-action" type="submit" disabled={saving}>
+              <button className="primary-action" type="submit" aria-busy={saving} disabled={saving}>
                 {saving ? "Salvando…" : "Salvar alterações"}
               </button>
             </form>
@@ -479,13 +479,13 @@ export default function EditSellerListingPage() {
                       <span>Posição {index + 1} da galeria</span>
                     </div>
                     <div className="seller-photo-actions">
-                      <button type="button" className="secondary-action compact-action" aria-label={`Mover foto ${index + 1} para cima`} disabled={photoBusy || index === 0} onClick={() => void movePhoto(index, -1)}>
+                      <button type="button" className="secondary-action compact-action" aria-label={`Mover foto ${index + 1} para cima`} aria-busy={photoBusy} disabled={photoBusy || index === 0} onClick={() => void movePhoto(index, -1)}>
                         Subir
                       </button>
-                      <button type="button" className="secondary-action compact-action" aria-label={`Mover foto ${index + 1} para baixo`} disabled={photoBusy || index === detail.photos.length - 1} onClick={() => void movePhoto(index, 1)}>
+                      <button type="button" className="secondary-action compact-action" aria-label={`Mover foto ${index + 1} para baixo`} aria-busy={photoBusy} disabled={photoBusy || index === detail.photos.length - 1} onClick={() => void movePhoto(index, 1)}>
                         Descer
                       </button>
-                      <button type="button" className="secondary-action compact-action" aria-label={`Remover foto ${index + 1}`} disabled={photoBusy} onClick={() => void removePhoto(photo.id)}>
+                      <button type="button" className="secondary-action compact-action" aria-label={`Remover foto ${index + 1}`} aria-busy={photoBusy} disabled={photoBusy} onClick={() => void removePhoto(photo.id)}>
                         Remover
                       </button>
                     </div>
@@ -506,17 +506,17 @@ export default function EditSellerListingPage() {
 
             <div className="seller-transition-actions">
               {canPublish(detail.listing.status) ? (
-                <button type="button" className="primary-action" disabled={transitionBusy !== null} onClick={() => void runTransition("publish")}>
+                <button type="button" className="primary-action" aria-busy={transitionBusy !== null} disabled={transitionBusy !== null} onClick={() => void runTransition("publish")}>
                   {transitionBusy === "publish" ? "Publicando…" : "Publicar"}
                 </button>
               ) : null}
               {canPause(detail.listing.status) ? (
-                <button type="button" className="secondary-action" disabled={transitionBusy !== null} onClick={() => void runTransition("pause")}>
+                <button type="button" className="secondary-action" aria-busy={transitionBusy !== null} disabled={transitionBusy !== null} onClick={() => void runTransition("pause")}>
                   {transitionBusy === "pause" ? "Pausando…" : "Pausar"}
                 </button>
               ) : null}
               {canArchive(detail.listing.status) ? (
-                <button type="button" className="secondary-action" disabled={transitionBusy !== null} onClick={() => void runTransition("archive")}>
+                <button type="button" className="secondary-action" aria-busy={transitionBusy !== null} disabled={transitionBusy !== null} onClick={() => void runTransition("archive")}>
                   {transitionBusy === "archive" ? "Arquivando…" : "Arquivar"}
                 </button>
               ) : null}
