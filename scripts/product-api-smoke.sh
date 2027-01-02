@@ -98,15 +98,17 @@ public_seller_schema = next(
 if public_seller_schema is None:
     raise SystemExit(f"PublicListingSellerDto schema missing from Swagger components: {sorted(schemas)}")
 seller_properties = {name.lower() for name in public_seller_schema.get("properties", {})}
-if "whatsappnumber" not in seller_properties:
-    raise SystemExit(f"PublicListingSellerDto missing WhatsAppNumber: {sorted(seller_properties)}")
+if "haswhatsappcontact" not in seller_properties:
+    raise SystemExit(f"PublicListingSellerDto missing HasWhatsAppContact: {sorted(seller_properties)}")
+if "whatsappnumber" in seller_properties:
+    raise SystemExit(f"PublicListingSellerDto must not expose WhatsAppNumber: {sorted(seller_properties)}")
 
 with open(env_path, "w", encoding="utf-8") as handle:
     for key, value in selected.items():
         handle.write(f"{key}={shlex.quote(value)}\n")
 print("PRODUCT API SURFACES:", selected)
 print("PUBLIC LISTING DETAIL CONTRACT: seller + vehicle + photos")
-print("PUBLIC LISTING SELLER CONTRACT: whatsappNumber")
+print("PUBLIC LISTING SELLER CONTRACT: hasWhatsAppContact (number not exposed)")
 PY
 
 # shellcheck disable=SC1090

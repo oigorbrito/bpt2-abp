@@ -1,7 +1,7 @@
 export type PublicSeller = {
   sellerId: string;
   displayName: string | null;
-  whatsAppNumber: string | null;
+  hasWhatsAppContact: boolean;
 };
 
 function trimTrailingSlash(value: string): string {
@@ -18,8 +18,12 @@ function serverApiBaseUrl(): string {
 }
 
 export async function getPublicSeller(sellerId: string): Promise<PublicSeller | null> {
+  // ABP's conventional route takes the id as a query parameter (GET /api/app/seller-public-query?sellerId=).
+  // The earlier path form always returned 404, which the Seller Hub silently replaced with listing data.
+  const url = new URL("/api/app/seller-public-query", `${serverApiBaseUrl()}/`);
+  url.searchParams.set("sellerId", sellerId);
   const response = await fetch(
-    new URL(`/api/app/seller-public-query/${encodeURIComponent(sellerId)}`, `${serverApiBaseUrl()}/`),
+    url,
     {
       cache: "no-store",
       headers: { Accept: "application/json" },
