@@ -5,39 +5,39 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.11" />
+    <PackageVersion Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.16" />
     <PackageVersion Include="Serilog.AspNetCore" Version="9.0.0" />
-    <PackageVersion Include="Serilog.Sinks.Async" Version="2.1.0" />
-    <PackageVersion Include="Volo.Abp.Account.Application" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.Account.HttpApi" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.Account.Web.OpenIddict" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.AspNetCore.Authentication.JwtBearer" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.AspNetCore.Mvc" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite" Version="5.4.0" />
-    <PackageVersion Include="Volo.Abp.AspNetCore.Serilog" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.AuditLogging.EntityFrameworkCore" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.Autofac" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.EntityFrameworkCore.PostgreSql" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.FeatureManagement.Application" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.FeatureManagement.EntityFrameworkCore" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.FeatureManagement.HttpApi" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.Identity.Application" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.Identity.EntityFrameworkCore" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.Identity.HttpApi" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.Mapperly" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.OpenIddict.EntityFrameworkCore" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.PermissionManagement.Application" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.PermissionManagement.Domain.Identity" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.PermissionManagement.Domain.OpenIddict" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.PermissionManagement.EntityFrameworkCore" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.PermissionManagement.HttpApi" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.SettingManagement.Application" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.SettingManagement.EntityFrameworkCore" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.SettingManagement.HttpApi" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.Swashbuckle" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.TenantManagement.Application" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.TenantManagement.EntityFrameworkCore" Version="10.6.1" />
-    <PackageVersion Include="Volo.Abp.TenantManagement.HttpApi" Version="10.6.1" />
+    <PackageVersion Include="Serilog.Sinks.Async" Version="2.2.0" />
+    <PackageVersion Include="Volo.Abp.Account.Application" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.Account.HttpApi" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.Account.Web.OpenIddict" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.AspNetCore.Authentication.JwtBearer" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.AspNetCore.Mvc" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite" Version="5.7.1" />
+    <PackageVersion Include="Volo.Abp.AspNetCore.Serilog" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.AuditLogging.EntityFrameworkCore" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.Autofac" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.EntityFrameworkCore.PostgreSql" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.FeatureManagement.Application" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.FeatureManagement.EntityFrameworkCore" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.FeatureManagement.HttpApi" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.Identity.Application" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.Identity.EntityFrameworkCore" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.Identity.HttpApi" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.Mapperly" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.OpenIddict.EntityFrameworkCore" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.PermissionManagement.Application" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.PermissionManagement.Domain.Identity" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.PermissionManagement.Domain.OpenIddict" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.PermissionManagement.EntityFrameworkCore" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.PermissionManagement.HttpApi" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.SettingManagement.Application" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.SettingManagement.EntityFrameworkCore" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.SettingManagement.HttpApi" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.Swashbuckle" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.TenantManagement.Application" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.TenantManagement.EntityFrameworkCore" Version="10.7.1" />
+    <PackageVersion Include="Volo.Abp.TenantManagement.HttpApi" Version="10.7.1" />
   </ItemGroup>
 </Project>

@@ -4,11 +4,15 @@
   "tools": {
     "volo.abp.cli": {
       "version": "10.6.1",
-      "commands": ["abp"]
+      "commands": [
+        "abp"
+      ]
     },
     "dotnet-ef": {
-      "version": "10.0.12",
-      "commands": ["dotnet-ef"]
+      "version": "10.0.16",
+      "commands": [
+        "dotnet-ef"
+      ]
     }
   }
 }
