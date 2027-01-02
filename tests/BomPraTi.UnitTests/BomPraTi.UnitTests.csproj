@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Fast, database-free unit tests for pure logic (no PostgreSQL, no HTTP host).
+    Run with: dotnet test tests/BomPraTi.UnitTests/BomPraTi.UnitTests.csproj
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Same shared framework as the host (Web SDK), so ASP.NET Core assemblies come from the runtime, not NuGet. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../main/BomPraTi/BomPraTi.csproj" />
+    <ProjectReference Include="../../modules/marketplace/src/BomPraTi.Marketplace/BomPraTi.Marketplace.csproj" />
+  </ItemGroup>
+</Project>

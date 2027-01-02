@@ -12,6 +12,8 @@ rm -rf "$TMP"; mkdir -p "$TMP"
 printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' | base64 --decode > "$PNG"
 
 export ConnectionStrings__Default="$BPT_DB_CONNECTION" ASPNETCORE_URLS="$BASE" ASPNETCORE_ENVIRONMENT=Development App__SelfUrl="$BASE" AuthServer__Authority="$BASE" AuthServer__RequireHttpsMetadata=false BPT_MEDIA_ROOT="$TMP/media"
+# Small limits so the smoke can prove rejection; production defaults are 10 (user) / 60 (address) per minute.
+export RateLimiting__Leads__AuthenticatedPermitLimit=3 RateLimiting__Leads__AnonymousPermitLimit=5
 API_PID=""; cleanup(){ [[ -z "$API_PID" ]] || kill "$API_PID" >/dev/null 2>&1 || true; }; trap cleanup EXIT
 
 dotnet build "$ROOT/main/BomPraTi/BomPraTi.csproj" --configuration Release --nologo
@@ -75,4 +77,67 @@ assert data.get('channel')=='WhatsApp',data
 assert data.get('id') and data.get('createdAtUtc'),data
 PY
 echo 'AUTHENTICATED_LEAD_USER_ID: PASS'
+
+python3 - "$RESPONSE" <<'PY'
+import json,sys
+data=json.load(open(sys.argv[1]))
+assert data.get('whatsAppNumber')=='5511999997766',data
+assert data.get('deduplicated') is False,data
+PY
+FIRST_LEAD_ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$RESPONSE")"
+echo 'LEAD_RETURNS_SELLER_WHATSAPP: PASS'
+
+status="$(request POST "/api/app/lead?listingId=$LISTING_ID" "$BUYER_TOKEN")"; [[ "$status" == 200 || "$status" == 201 ]] || { echo "Repeated authenticated Lead expected 200/201 got $status: $(cat "$RESPONSE")" >&2; exit 1; }
+python3 - "$RESPONSE" "$FIRST_LEAD_ID" <<'PY'
+import json,sys
+data=json.load(open(sys.argv[1]))
+assert data.get('deduplicated') is True,data
+assert str(data.get('id')).lower()==sys.argv[2].lower(),data
+PY
+echo 'AUTHENTICATED_LEAD_DEDUPLICATED: PASS'
+
+# Limit is 3 per minute per user: the 3rd call passes (deduplicated), the 4th is rejected.
+status="$(request POST "/api/app/lead?listingId=$LISTING_ID" "$BUYER_TOKEN")"; [[ "$status" == 200 || "$status" == 201 ]] || { echo "3rd authenticated Lead expected 200/201 got $status" >&2; exit 1; }
+status="$(curl --silent --show-error --output "$RESPONSE" --dump-header "$TMP/limited.headers" --write-out '%{http_code}' -X POST -H "Authorization: Bearer $BUYER_TOKEN" "$BASE/api/app/lead?listingId=$LISTING_ID")"
+[[ "$status" == 429 ]] || { echo "4th authenticated Lead expected 429 got $status: $(cat "$RESPONSE")" >&2; exit 1; }
+tr -d '\r' < "$TMP/limited.headers" | grep -qi '^retry-after: [0-9]' || { echo "429 without Retry-After" >&2; cat "$TMP/limited.headers" >&2; exit 1; }
+echo 'AUTHENTICATED_LEAD_RATE_LIMITED: PASS'
+
+KEY_A="smoke-contact-key-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+KEY_B="smoke-contact-key-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+status="$(request POST "/api/app/lead?listingId=$LISTING_ID&contactKey=$KEY_A")"; [[ "$status" == 200 || "$status" == 201 ]] || { echo "Anonymous Lead A expected 200/201 got $status: $(cat "$RESPONSE")" >&2; exit 1; }
+ANON_A_ID="$(python3 - "$RESPONSE" <<'PY'
+import json,sys
+data=json.load(open(sys.argv[1])); assert data.get('userId') is None,data; assert data.get('deduplicated') is False,data; print(data['id'])
+PY
+)"
+status="$(request POST "/api/app/lead?listingId=$LISTING_ID&contactKey=$KEY_A")"; [[ "$status" == 200 || "$status" == 201 ]] || exit 1
+python3 - "$RESPONSE" "$ANON_A_ID" <<'PY'
+import json,sys
+data=json.load(open(sys.argv[1])); assert data.get('deduplicated') is True,data; assert str(data['id']).lower()==sys.argv[2].lower(),data
+PY
+status="$(request POST "/api/app/lead?listingId=$LISTING_ID&contactKey=$KEY_B")"; [[ "$status" == 200 || "$status" == 201 ]] || exit 1
+python3 - "$RESPONSE" "$ANON_A_ID" <<'PY'
+import json,sys
+data=json.load(open(sys.argv[1])); assert data.get('deduplicated') is False,data; assert str(data['id']).lower()!=sys.argv[2].lower(),data
+PY
+echo 'ANONYMOUS_LEAD_DEDUPLICATED_BY_CONTACT_KEY: PASS'
+
+status="$(request GET "/api/app/public-listing/$LISTING_ID")"; [[ "$status" == 200 ]] || { echo "Public listing expected 200 got $status" >&2; exit 1; }
+python3 - "$RESPONSE" <<'PY'
+import json,sys
+raw=open(sys.argv[1]).read(); data=json.loads(raw)
+assert '5511999997766' not in raw, 'public listing leaks the WhatsApp number'
+assert data['seller'].get('hasWhatsAppContact') is True, data['seller']
+assert 'whatsAppNumber' not in data['seller'], data['seller']
+PY
+SELLER_ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["seller"]["sellerId"])' "$RESPONSE")"
+status="$(request GET "/api/app/seller-public-query?sellerId=$SELLER_ID")"; [[ "$status" == 200 ]] || { echo "Seller public query expected 200 got $status" >&2; exit 1; }
+python3 - "$RESPONSE" <<'PY'
+import json,sys
+raw=open(sys.argv[1]).read(); data=json.loads(raw)
+assert '5511999997766' not in raw, 'seller public query leaks the WhatsApp number'
+assert data.get('hasWhatsAppContact') is True, data
+PY
+echo 'PUBLIC_WHATSAPP_NOT_EXPOSED: PASS'
 echo 'AUTHENTICATED LEAD HTTP: PASSED'
