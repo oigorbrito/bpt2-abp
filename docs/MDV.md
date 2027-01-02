@@ -12,6 +12,7 @@ Estados: PASSA, NÃO PASSA, DECIDIDO, NÃO DECIDIDO, ADIADO.
 | DATA-001 | PostgreSQL | PASSA / DECIDIDO |
 | DATA-002 | DbContext por módulo, sem merged host DbContext no baseline | PASSA / DECIDIDO no Gate 01 |
 | DATA-003 | Fresh database -> migrations atuais | PASSA / DECIDIDO |
+| DATA-006 | Migrations versionadas por módulo + upgrade/rollback da mais nova ([ADR 0013](adr/0013-versioned-module-migrations.md)) | PASSA / DECIDIDO |
 | DATA-004 | Schema PostgreSQL separado por módulo | NÃO DECIDIDO |
 | DATA-005 | FK física cross-module | NÃO DECIDIDO |
 | TX-001 | ABP Unit of Work como mecanismo | PASSA / DECIDIDO |

@@ -66,5 +66,8 @@ jobs:
           npm ci --no-audit --no-fund
           git diff --exit-code -- package.json package-lock.json
 
+      - name: Reject known high/critical runtime vulnerabilities
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Lint, typecheck and build
         run: npm run check

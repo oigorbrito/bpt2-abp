@@ -209,9 +209,11 @@ if listing is None:
 seller = listing.get("seller")
 if not isinstance(seller, dict):
     raise SystemExit(f"Published Listing seller projection missing: {listing}")
-actual = seller.get("whatsAppNumber")
-if actual != expected:
-    raise SystemExit(f"Public WhatsApp expected {expected!r}, got {actual!r}: {listing}")
+# The public projection says a contact exists but never carries the number (it comes from POST /api/app/lead).
+if seller.get("hasWhatsAppContact") is not True:
+    raise SystemExit(f"Public seller expected hasWhatsAppContact=true: {listing}")
+if "whatsAppNumber" in seller or expected in json.dumps(listing):
+    raise SystemExit(f"Public listing leaks the Seller WhatsApp number: {listing}")
 PY
 }
 

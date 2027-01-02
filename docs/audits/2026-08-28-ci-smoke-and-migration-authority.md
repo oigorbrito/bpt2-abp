@@ -1,6 +1,6 @@
 # CI smoke coverage and migration authority — 2026-08-28
 
-Status: **AUDITADO**
+Status: **AUDITADO** — a parte de migrations dos módulos foi substituída em 2027-01-01 pelo [ADR 0013](../adr/0013-versioned-module-migrations.md) (migrations versionadas por módulo + gate de upgrade). O restante deste audit segue válido.
 
 ## Perguntas
 

@@ -4,3 +4,29 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+
+  # public-web (Next.js). Security updates are raised regardless of the schedule.
+  - package-ecosystem: "npm"
+    directory: "/public-web"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      public-web-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # .NET host (versions pinned in the csproj) and modules (Central Package Management).
+  - package-ecosystem: "nuget"
+    directories:
+      - "/main"
+      - "/modules"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      dotnet-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"

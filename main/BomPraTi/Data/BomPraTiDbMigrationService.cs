@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using BomPraTi.Security;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging.Abstractions;
 using Volo.Abp.Data;
@@ -17,17 +18,23 @@ public class BomPraTiDbMigrationService : ITransientDependency
     private readonly BomPraTiEFCoreDbSchemaMigrator _dbSchemaMigrator;
     private readonly ITenantRepository _tenantRepository;
     private readonly ICurrentTenant _currentTenant;
+    private readonly IConfiguration _configuration;
+    private readonly IHostEnvironment _hostEnvironment;
 
     public BomPraTiDbMigrationService(
         IDataSeeder dataSeeder,
         BomPraTiEFCoreDbSchemaMigrator dbSchemaMigrator,
         ITenantRepository tenantRepository,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        IConfiguration configuration,
+        IHostEnvironment hostEnvironment)
     {
         _dataSeeder = dataSeeder;
         _dbSchemaMigrator = dbSchemaMigrator;
         _tenantRepository = tenantRepository;
         _currentTenant = currentTenant;
+        _configuration = configuration;
+        _hostEnvironment = hostEnvironment;
 
         Logger = NullLogger<BomPraTiDbMigrationService>.Instance;
     }
@@ -91,7 +98,9 @@ public class BomPraTiDbMigrationService : ITransientDependency
 
         await _dataSeeder.SeedAsync(new DataSeedContext(tenant?.Id)
             .WithProperty(IdentityDataSeedContributor.AdminEmailPropertyName, IdentityDataSeedContributor.AdminEmailDefaultValue)
-            .WithProperty(IdentityDataSeedContributor.AdminPasswordPropertyName, IdentityDataSeedContributor.AdminPasswordDefaultValue)
+            .WithProperty(
+                IdentityDataSeedContributor.AdminPasswordPropertyName,
+                TemplateDefaultsGuard.ResolveAdminPassword(_configuration, _hostEnvironment.EnvironmentName))
         );
     }
 
