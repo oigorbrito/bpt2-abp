@@ -5,3 +5,7 @@
 ## 2026-10-05 - Consistent ARIA Busy States on Async Buttons
 **Learning:** Screen reader users rely on immediate feedback when an action is processing. While buttons were being disabled during async operations, the lack of `aria-busy` prevented assistive technologies from announcing the processing state explicitly.
 **Action:** Always pair `disabled` state with `aria-busy` on buttons triggering async operations (e.g., forms, state transitions) to ensure screen readers announce the loading state correctly.
+
+## 2026-10-16 - Hardcoded aria-selected in Listbox Options
+**Learning:** Combobox options in vehicle selection had hardcoded `aria-selected="false"`, preventing screen readers from announcing when an option was actively selected.
+**Action:** Dynamically bind `aria-selected={selected?.id === item.id}` on `role="option"` elements when rendering search result listboxes.
