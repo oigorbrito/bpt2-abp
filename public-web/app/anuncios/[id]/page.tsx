@@ -8,13 +8,14 @@ import ReportButton from "./ReportButton";
 import WhatsAppContactButton from "./WhatsAppContactButton";
 import { getVehicle, vehicleRefLabel } from "@/lib/catalog";
 import {
+  formatNumber,
   formatPrice,
   getPublicListing,
   publicPhotoUrl,
   type PublicListing,
   vehicleLabel,
 } from "@/lib/public-listings";
-import { publicUrl } from "@/lib/site-url";
+import { publicUrl, safeLocalUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -131,7 +132,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const vehicle = await loadVehicle(listing.vehicleId);
   const hasWhatsAppContact = listing.seller.hasWhatsAppContact;
   const structuredData = listingStructuredData(listing);
-  const backHref = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
+  const backHref = safeLocalUrl(returnTo, "/");
   const vehicleHref = `/veiculos/${encodeURIComponent(listing.vehicleId)}`;
   const vehicleTitle = vehicle
     ? vehicleRefLabel(vehicle)
@@ -184,7 +185,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
                 <dl className="facts-grid">
                   <div><dt>Ano do modelo</dt><dd>{listing.vehicle.modelYear}</dd></div>
                   {listing.manufactureYear ? <div><dt>Ano de fabricação</dt><dd>{listing.manufactureYear}</dd></div> : null}
-                  {listing.mileageKm !== null ? <div><dt>Quilometragem</dt><dd>{new Intl.NumberFormat("pt-BR").format(listing.mileageKm)} km</dd></div> : null}
+                  {listing.mileageKm !== null ? <div><dt>Quilometragem</dt><dd>{formatNumber(listing.mileageKm)} km</dd></div> : null}
                   {listing.color ? <div><dt>Cor</dt><dd>{listing.color}</dd></div> : null}
                   <div><dt>Versão</dt><dd>{listing.vehicle.version}</dd></div>
                 </dl>
