@@ -4,7 +4,7 @@
 
 - .NET SDK baseline: `10.0.401`
 - Target frameworks found in project files: `net10.0`
-- ABP framework versions detected: `10.6.1`
+- ABP framework versions detected: `10.7.1`
 - Project files (`*.csproj`): **25**
 - Test project files under `tests/`: **14**
 - Business module directories: **5** — `catalog`, `ingestion`, `marketplace`, `media`, `sellers`
