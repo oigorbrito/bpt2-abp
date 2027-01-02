@@ -7,7 +7,7 @@ Quando houver conflito entre este guia e comportamento executado pelo repositór
 ## Baseline verificado
 
 - .NET 10; `global.json` fixa `10.0.401` com `rollForward: latestFeature`.
-- ABP CLI `10.6.1` e `dotnet-ef` `10.0.12` vêm do manifest `.config/dotnet-tools.json`.
+- ABP CLI `10.6.1` e `dotnet-ef` `10.0.16` vêm do manifest `.config/dotnet-tools.json`.
 - PostgreSQL 18.6 é a versão exercitada pelos gates atuais.
 - Node.js `24.21.0` é a versão exercitada pelo Public Web Gate e pelo Public Buyer HTTP Gate; `public-web/package.json` aceita `>=24.21.0`.
 - API local canônica para o fluxo por shell: `http://127.0.0.1:5093`.

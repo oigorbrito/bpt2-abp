@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "volo.abp.cli": {
-      "version": "10.7.1",
+      "version": "10.6.1",
       "commands": [
         "abp"
       ]
