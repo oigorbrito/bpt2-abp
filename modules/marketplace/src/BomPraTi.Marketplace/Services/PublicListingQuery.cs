@@ -359,7 +359,7 @@ public sealed class PublicListingQuery : IPublicListingQuery, ITransientDependen
                 vehicle.Generation,
                 vehicle.Version,
                 vehicle.ModelYear),
-            new PublicListingSellerDto(row.SellerId, seller?.DisplayName, seller?.WhatsAppNumber),
+            new PublicListingSellerDto(row.SellerId, seller?.DisplayName, !string.IsNullOrWhiteSpace(seller?.WhatsAppNumber)),
             row.Title,
             row.Price,
             row.Description,

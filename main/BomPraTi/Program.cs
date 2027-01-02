@@ -1,5 +1,6 @@
 using BomPraTi.Data;
 using BomPraTi.Menus;
+using BomPraTi.Security;
 using Serilog;
 using Serilog.Events;
 using Volo.Abp.Data;
@@ -23,8 +24,13 @@ public class Program
             .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
             .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
             .Enrich.FromLogContext()
-            .WriteTo.Async(c => c.File("Logs/logs.txt"))
             .WriteTo.Async(c => c.Console());
+
+        // Containers log to stdout only; a file inside the container is lost on restart and grows unbounded.
+        if (!IsRunningInContainer())
+        {
+            loggerConfiguration.WriteTo.Async(c => c.File("Logs/logs.txt"));
+        }
 
         if (IsMigrateDatabase(args))
         {
@@ -53,6 +59,10 @@ public class Program
             ConfigureApiCookieChallenges(builder.Services);
 
             var app = builder.Build();
+
+            // After Build(): EF Core design-time tooling stops the host at Build(), so it never reaches this guard.
+            TemplateDefaultsGuard.EnsureSafe(app.Configuration, app.Environment.EnvironmentName, IsMigrateDatabase(args));
+
             await app.InitializeApplicationAsync();
 
             if (IsMigrateDatabase(args))
@@ -109,6 +119,12 @@ public class Program
                 return Task.CompletedTask;
             };
         });
+    }
+
+    private static bool IsRunningInContainer()
+    {
+        // Set by the official .NET container images (mcr.microsoft.com/dotnet/*).
+        return string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsMigrateDatabase(string[] args)

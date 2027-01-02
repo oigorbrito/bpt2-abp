@@ -58,3 +58,7 @@ Fechar o menor gap vertical restante depois da ativação e atribuição de Lead
 - Leads permanecem visíveis ao Seller mesmo se o Listing depois for Pause/Archive, pois são histórico de contato já ocorrido.
 - A rota usa conventional controller do ABP via `IApplicationService`; não foi criado controller customizado.
 - Ordenação é executada antes da projeção DTO para permanecer traduzível pelo EF Core/Npgsql; isso é detalhe de implementação observado em runtime, não mudança de regra de domínio.
+
+## Follow-up 2027-01-01
+
+A deduplicação e o rate limiting listados como fora de escopo foram implementados; ver o follow-up do [Plan 0007](0007-whatsapp-lead-capture.md). Um clique repetido do mesmo Buyer dentro da janela não cria um segundo Lead na inbox.

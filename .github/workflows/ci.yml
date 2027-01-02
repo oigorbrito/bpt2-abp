@@ -1,0 +1,73 @@
+name: BPT2 CI
+
+# Runs on every pull request and every push to main, with no path filter, so that
+# a change outside every gate's filter still gets a build, the unit tests and the
+# repository guards. The final "required" job is meant to be the single required
+# status check for main (#160); path-filtered gates stay as they are.
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  repository-guards:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Module boundaries
+        run: python3 scripts/check-boundaries.py
+      - name: Immutable external action references
+        run: python3 scripts/check-action-pinning.py
+      - name: Workflow-scoped PR concurrency
+        run: python3 scripts/check-workflow-concurrency.py
+      - name: Knowledge base and generated facts (freshness is enforced by the Harness Gate)
+        run: python3 scripts/check-harness.py --skip-freshness
+
+  dotnet:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build host and modules (warnings are errors)
+        run: dotnet build main/BomPraTi/BomPraTi.csproj --configuration Release
+      - name: Unit tests
+        run: dotnet test --project tests/BomPraTi.UnitTests/BomPraTi.UnitTests.csproj --configuration Release
+      - name: Reject known vulnerable NuGet packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet list main/BomPraTi/BomPraTi.csproj package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "Vulnerable NuGet packages found" >&2
+            exit 1
+          fi
+
+  required:
+    if: always()
+    needs: [repository-guards, dotnet]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: All CI jobs passed
+        shell: bash
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "needs: $RESULTS"
+          for result in $RESULTS; do
+            [[ "$result" == "success" ]] || { echo "A required CI job did not succeed" >&2; exit 1; }
+          done
