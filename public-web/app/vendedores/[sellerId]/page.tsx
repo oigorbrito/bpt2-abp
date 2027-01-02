@@ -57,7 +57,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const page = await loadSellerListings(sellerId);
   const seller = await loadSellerIdentity(sellerId);
   const resolvedSeller = seller ?? page.items[0]?.seller;
-  if (!resolvedSeller) {
+  // Plans 0022/0023: a Seller without a public Listing is not found (no og:url), even when the profile exists.
+  if (!resolvedSeller || page.totalCount === 0) {
     return {
       title: "Vendedor não encontrado",
       robots: { index: false, follow: false },
@@ -102,7 +103,8 @@ export default async function SellerHubPage({ params, searchParams }: PageProps)
   const skip = skipParam(raw);
   const page = await getPublicListings({ sellerId, skip, take: PAGE_SIZE });
   const seller = await loadSellerIdentity(sellerId);
-  if (!seller && page.totalCount === 0) notFound();
+  // Plans 0022/0023: a Seller without a public Listing is not found, even when the profile exists.
+  if (page.totalCount === 0) notFound();
 
   const sellerFromListing = page.items[0]?.seller;
   const resolvedSeller = seller ?? sellerFromListing;

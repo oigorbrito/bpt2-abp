@@ -11,6 +11,11 @@ on:
       - 'scripts/bootstrap-host.sh'
       - 'scripts/wire-host.py'
       - 'scripts/fresh-migration-gate.sh'
+      - 'scripts/migration-upgrade-gate.sh'
+      - 'scripts/migration-contexts.sh'
+      - 'scripts/fixtures/migration-upgrade/**'
+      - 'main/BomPraTi/Migrations/**'
+      - 'main/BomPraTi/Data/**'
       - '.github/workflows/fresh-migration-gate.yml'
 
 permissions:
@@ -42,12 +47,14 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
       - name: Generate and wire ABP host
         run: bash scripts/bootstrap-host.sh
-      - name: Generate module migrations and apply fresh database
+      - name: Check for model changes without a migration and apply versioned migrations
+        run: bash scripts/fresh-migration-gate.sh
+      - name: Re-apply on the migrated database (idempotent upgrade path)
         run: bash scripts/fresh-migration-gate.sh
       - name: Verify module tables exist
         run: |
@@ -62,3 +69,5 @@ jobs:
             IF to_regclass('"IngestionRecords"') IS NULL THEN RAISE EXCEPTION 'IngestionRecords missing'; END IF;
           END $$;
           SQL
+      - name: Prove upgrade from the previous migration, rollback and re-apply (every context)
+        run: bash scripts/migration-upgrade-gate.sh

@@ -8,14 +8,14 @@ import ReportButton from "./ReportButton";
 import WhatsAppContactButton from "./WhatsAppContactButton";
 import { getVehicle, vehicleRefLabel } from "@/lib/catalog";
 import {
+  formatNumber,
   formatPrice,
   getPublicListing,
   publicPhotoUrl,
   type PublicListing,
   vehicleLabel,
-  whatsAppUrl,
 } from "@/lib/public-listings";
-import { publicUrl } from "@/lib/site-url";
+import { publicUrl, safeLocalUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -130,9 +130,9 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const listing = await loadListing(id);
   if (!listing) notFound();
   const vehicle = await loadVehicle(listing.vehicleId);
-  const contactUrl = whatsAppUrl(listing.seller.whatsAppNumber);
+  const hasWhatsAppContact = listing.seller.hasWhatsAppContact;
   const structuredData = listingStructuredData(listing);
-  const backHref = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
+  const backHref = safeLocalUrl(returnTo, "/");
   const vehicleHref = `/veiculos/${encodeURIComponent(listing.vehicleId)}`;
   const vehicleTitle = vehicle
     ? vehicleRefLabel(vehicle)
@@ -185,7 +185,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
                 <dl className="facts-grid">
                   <div><dt>Ano do modelo</dt><dd>{listing.vehicle.modelYear}</dd></div>
                   {listing.manufactureYear ? <div><dt>Ano de fabricação</dt><dd>{listing.manufactureYear}</dd></div> : null}
-                  {listing.mileageKm !== null ? <div><dt>Quilometragem</dt><dd>{new Intl.NumberFormat("pt-BR").format(listing.mileageKm)} km</dd></div> : null}
+                  {listing.mileageKm !== null ? <div><dt>Quilometragem</dt><dd>{formatNumber(listing.mileageKm)} km</dd></div> : null}
                   {listing.color ? <div><dt>Cor</dt><dd>{listing.color}</dd></div> : null}
                   <div><dt>Versão</dt><dd>{listing.vehicle.version}</dd></div>
                 </dl>
@@ -196,7 +196,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
               <p className="eyebrow">Vendedor</p><h2 id="seller-title"><Link href={`/vendedores/${listing.seller.sellerId}`}>{listing.seller.displayName ?? "Vendedor"}</Link></h2><p>Fale diretamente com o responsável por este anúncio.</p>
               <FavoriteButton listingId={listing.id} />
               <Link className="secondary-action" href="/favoritos">Meus favoritos</Link>
-              {contactUrl ? <WhatsAppContactButton listingId={listing.id} /> : <p className="contact-unavailable">Contato indisponível neste momento.</p>}
+              {hasWhatsAppContact ? <WhatsAppContactButton listingId={listing.id} /> : <p className="contact-unavailable">Contato indisponível neste momento.</p>}
               <ReportButton listingId={listing.id} />
             </aside>
           </div>
